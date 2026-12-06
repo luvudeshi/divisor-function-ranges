@@ -32,3 +32,12 @@ lake env lean Audit.lean
 
 The last command prints the axioms used by the main statements; each line should read
 `depends on axioms: [propext, Classical.choice, Quot.sound]`.
+
+## License
+
+Copyright 2026 Luv Udeshi.
+
+Everything in this repository except the paper is licensed under the Apache License, Version 2.0;
+see [LICENSE](LICENSE). This covers in particular the Lean formalization in `UnitaryRanges/` and the
+programs in `numerics/`. The paper (`paper/main.tex` and `paper/main.pdf`) is not covered by that
+license: all rights to it are reserved by the author.

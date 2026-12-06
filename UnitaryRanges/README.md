@@ -160,3 +160,7 @@ The certificates in `Certificates.lean` and the table in `DensityData.lean` were
 `../numerics/gen_lean.py`; `../numerics/refcheck.py` checks the same certificates independently
 in exact integer arithmetic.  `../numerics/zubrilina.py` recomputes (non-rigorously, with mpmath)
 the numbers quoted in Section 7 of the paper and searches the six gaps for values by brute force.
+
+## License
+
+Apache License, Version 2.0; see the file `LICENSE` at the top of the repository.
