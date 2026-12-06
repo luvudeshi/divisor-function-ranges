@@ -1,4 +1,4 @@
-# Counterexamples to two monotonicity conjectures on ranges of divisor functions
+# Counterexamples to two monotonicity conjectures on ranges of divisor functions and examples of unitary Zubrilina numbers
 
 Paper, Lean 4 formalization and numerical programs. The paper is [paper/main.pdf](paper/main.pdf).
 

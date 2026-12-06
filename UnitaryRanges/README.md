@@ -1,7 +1,7 @@
 # UnitaryRanges
 
 Lean 4 / Mathlib formalization accompanying the paper
-*Counterexamples to two monotonicity conjectures on ranges of divisor functions*
+*Counterexamples to two monotonicity conjectures on ranges of divisor functions and examples of unitary Zubrilina numbers*
 (`../paper/main.pdf`).
 
 ## What is proved
