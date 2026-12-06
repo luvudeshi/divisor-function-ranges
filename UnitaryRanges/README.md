@@ -1,0 +1,162 @@
+# UnitaryRanges
+
+Lean 4 / Mathlib formalization accompanying the paper
+*Counterexamples to two monotonicity conjectures on ranges of divisor functions*
+(`../paper/main.pdf`).
+
+## What is proved
+
+Let `σ*_t` be the unitary divisor function and `σ_t` the ordinary divisor function with a real
+exponent `t`, let `N*(t)` be the number of connected components of the closure of `σ*_t(ℕ)`, and
+let `C_r` be the number of connected components of the closure of `σ_{-r}(ℕ)`.
+
+### Non-monotonicity (`UnitaryRanges/Main.lean`)
+
+| Lean name | statement |
+|---|---|
+| `Nstar_43_10`, `Nstar_431_100`, `Nstar_95_22`, `Nstar_108_25` | `N*(-43/10) = 251`, `N*(-431/100) = 253`, `N*(-95/22) = 252`, `N*(-108/25) = 251` |
+| `Nstar_not_monotone` | `r ↦ N*(-r)` is not monotonically increasing on `(1, ∞)` (Defant's Conjecture 3.2, arXiv:1507.02654, is false) |
+| `Nstar_levelSet_not_ordConnected` | `{t : N*(t) = 251}` is not an interval |
+| `Cnum_43_10`, `Cnum_431_100`, `Cnum_95_22`, `Cnum_108_25` | `C_{43/10} = 251`, `C_{431/100} = 253`, `C_{95/22} = 252`, `C_{108/25} = 251` |
+| `Cnum_not_monotone` | `r ↦ C_r` is neither nondecreasing nor nonincreasing on `(1, ∞)` (the monotonicity conjecture of Achenjang and Berger is false) |
+| `Cnum_levelSet_Ioi_not_ordConnected`, `Cnum_levelSet_not_ordConnected` | neither `{r > 1 : C_r = 251}` nor `{r : C_r = 251}` is an interval |
+
+### The numbers 4 and 6 are unitary Zubrilina numbers (`UnitaryRanges/ZubMain.lean`, `UnitaryRanges/ZubSixMain.lean`)
+
+For `r > 1` and a prime `p` let `T_p = tail (unitarySigma (-r)) p` be the supremum of `σ*_{-r}`
+over the integers all of whose prime factors exceed `p`, and say that `p` is *mighty* for `r` if
+`(1 + p^(-2r)) T_p < 1 + p^(-r)` (`Mighty p r`).
+
+| Lean name | statement |
+|---|---|
+| `Nstar_ne_four`, `Nstar_ne_six`, `Nstar_ne_four_and_ne_six` | `N*(t) ≠ 4` and `N*(t) ≠ 6` for every real `t` |
+| `Nstar_le_three` | if `r > 1` and 5 is not mighty, then `N*(-r) ≤ 3` |
+| `Nstar_eq_five` | if `r > 1`, 5 is mighty and 7 is not mighty, then `N*(-r) = 5` |
+| `seven_le_Nstar` | if `r > 1` and 7 is mighty, then `N*(-r) ≥ 7` |
+| `not_mighty_five`, `mighty_five` | 5 is not mighty for `1 < r ≤ 11/5` and mighty for `r ≥ 7/3` |
+| `not_mighty_seven`, `mighty_seven` | 7 is not mighty for `1 < r ≤ 12/5` and mighty for `r ≥ 49/20` |
+| `Nstar_eq_five_of_mem_Icc` | `N*(-r) = 5` for `7/3 ≤ r ≤ 12/5` |
+| `Nstar_eq_top_of_nonneg`, `Nstar_eq_one` | `N*(t) = ∞` for `t ≥ 0`, and `N*(t) = 1` for `-1 ≤ t < 0` |
+
+### Definitions
+
+The statements above rest on the following definitions (`UnitaryRanges/Defs.lean`,
+`UnitaryRanges/Main.lean`, `UnitaryRanges/ZubSixMain.lean`).
+
+```lean
+noncomputable def unitarySigma (t : ℝ) (n : ℕ) : ℝ :=
+  ∑ d ∈ n.divisors.filter (fun d => Nat.Coprime d (n / d)), (d : ℝ) ^ t
+noncomputable def sigmaR (t : ℝ) (n : ℕ) : ℝ := ∑ d ∈ n.divisors, (d : ℝ) ^ t
+def posRange (f : ℕ → ℝ) : Set ℝ := f '' {n | 0 < n}
+noncomputable def numComponents (K : Set ℝ) : ℕ∞ := ENat.card (ConnectedComponents K)
+noncomputable def Nstar (t : ℝ) : ℕ∞ := numComponents (closure (posRange (unitarySigma t)))
+noncomputable def Cnum (r : ℝ) : ℕ∞ := numComponents (closure (posRange (sigmaR (-r))))
+
+def Rough (k n : ℕ) : Prop := 0 < n ∧ ∀ p : ℕ, p.Prime → p ∣ n → k < p
+noncomputable def tail (f : ℕ → ℝ) (k : ℕ) : ℝ := sSup (f '' {n | Rough k n})
+def Mighty (p : ℕ) (r : ℝ) : Prop :=
+  (1 + ((p : ℝ) ^ (-r)) ^ 2) * tail (unitarySigma (-r)) p < 1 + (p : ℝ) ^ (-r)
+```
+
+A set of real numbers is an interval if and only if it is order connected (`Set.OrdConnected`).
+
+## Correspondence with the paper
+
+| paper | Lean | file |
+|---|---|---|
+| Theorem 1.3 | `Nstar_43_10`, `Nstar_431_100`, `Nstar_95_22`, `Nstar_108_25`, `Cnum_43_10`, `Cnum_431_100`, `Cnum_95_22`, `Cnum_108_25` | `Main.lean` |
+| Corollary 1.4 | `Nstar_not_monotone`, `Cnum_not_monotone`, `Nstar_levelSet_not_ordConnected`, `Cnum_levelSet_Ioi_not_ordConnected` | `Main.lean` |
+| Theorem 1.5 | `Nstar_ne_four_and_ne_six` | `ZubSixMain.lean` |
+| Theorem 1.6 | (a) `Nstar_le_three`, (b) `Nstar_eq_five`, (c) `seven_le_Nstar`; the thresholds are `not_mighty_five`, `mighty_five`, `not_mighty_seven`, `mighty_seven`; the last assertion is `Nstar_eq_five_of_mem_Icc` | `ZubSixMain.lean` |
+| the numbers `T_k` of Section 2 | `tail` | `Defs.lean` |
+| Lemma 2.1 | `tail_pred_eq`, `tail_pred_le` | `Tail.lean` |
+| Definition 2.2 | `OptsValid` | `Defs.lean` |
+| Theorem 2.3 | `closure_posRange_eq`; hypothesis (B) is `LargeOK`, hypothesis (C) is the argument `hsmall` | `Structure.lean` |
+| Lemmas 2.4, 2.5, 2.6 | `structure_rough_dense`, `structure_fill`, `structure_cover` | `Structure.lean` |
+| Lemma 3.1 | `uOpts_valid` | `Unitary.lean` |
+| Lemma 3.2 | `oOpts_valid` | `Ordinary.lean` |
+| Lemma 3.3 | for `σ*_{-r}`: `usig_largeOK_of_sum` (every `r > 1`); for `σ_{-r}`: `sigmaR_largeOK` (see below) | `ZubBasic.lean`, `Ordinary.lean` |
+| Lemma 3.4 | `telescope4`, `tail_le_of_localBound4`, `tail_le_prod`, with `usig_localBound4` and `sigmaR_localBound4` | `Numeric.lean`, `Unitary.lean`, `Ordinary.lean` |
+| Proposition 4.1 | `twenty_primes` | `Density.lean` |
+| Proposition 4.2 | `density` | `Density.lean` |
+| Lemma 5.1 | `sweep_sound`; the procedure is `sweep` | `Count.lean`, `Checker.lean` |
+| Section 5, inequalities (5) | `lOK_sound` | `Numeric.lean` |
+| Section 5, the count | `count_sound`, `UCert.sound`, `OCert.sound`, and the eight certificates | `Count.lean`, `Unitary.lean`, `Ordinary.lean`, `Certificates.lean` |
+| Lemma 7.1 | `five_not_mighty`, `five_mighty`, `seven_not_mighty`, `seven_mighty` | `ZubMighty.lean`, `ZubSixMighty.lean` |
+| Lemma 7.2 | `usig_largeOK_of_chain` | `ZubBasic.lean` |
+| Proposition 7.3 | `usig_numComponents_le_three` | `ZubUpper.lean` |
+| Proposition 7.4 | `usig_five_le_numComponents` | `ZubLower.lean` |
+| Proposition 7.5 | `usig_numComponents_le_five` | `ZubSixUpper.lean` |
+| Proposition 7.6 | `usig_seven_le_numComponents` | `ZubSixLower.lean` |
+| proof of Theorem 1.5, exponents `t ≥ -1` | `Nstar_eq_top_of_nonneg`, `Nstar_eq_one` | `ZubSmall.lean`, `ZubSixSmall.lean`, `ZubSixMain.lean` |
+
+The statements are formalized in the generality in which the paper uses them:
+
+* Theorem 2.3 and Lemmas 2.1, 3.1, 3.2 and 5.1 are proved in general.
+* For `σ*_{-r}`, Lemma 3.3 and hypothesis (C) (`usig_tail_small`) are proved for every `r > 1`.
+* For `σ_{-r}`, Lemma 3.3 and hypothesis (C) are only proved in the case needed for
+  Theorem 1.3: `sigmaR_largeOK` gives hypothesis (B) for the primes `q > 19` when
+  `4 ≤ r ≤ 108/25` (it combines Lemma 3.3 with Proposition 4.2), and hypothesis (C) follows from
+  `hsmall_of_localBound4` when `r ≥ 4`.
+* Lemma 3.4 is proved for every multiplicative function whose local factors satisfy
+  `f(q^e) ≤ q^4 / (q^4 - 1)` (`LocalBound4`), which covers both divisor functions when `r ≥ 4`.
+* The formal statements about mighty primes refer to the supremum `T_p`.  The product formula
+  `T_p = ∏_{q > p} (1 + q^(-r))` is not formalized, and it is not needed.
+* The decimal values quoted in the proofs (for instance "the sum is 1.0527…") are not
+  formalized as such; the formal proofs establish the inequalities in which they occur.
+
+Not formalized: Remarks 3.5, 5.2 and 7.7, Section 6, Section 8, Figure 1, and the two columns of
+margins in Table 1 (the column `N` of that table is Theorem 1.3).
+
+## Files
+
+| file | contents |
+|---|---|
+| `Checker.lean` | the executable certificate checker on natural numbers (merge sort, interval sweep) |
+| `Defs.lean` | real-number definitions: divisor functions, number of components, rough numbers, tails, options |
+| `Tail.lean` | basic properties of the tails `T_k` |
+| `Structure.lean` | the structure theorem `closure_posRange_eq` |
+| `Count.lean` | soundness of the sweep: `sweep_sound`, `count_sound` |
+| `Numeric.lean` | certified integer bounds for `m^(-a/b)`, primality by trial division, tail bounds |
+| `DensityData.lean`, `Density.lean` | at least 20 primes in `(n, 2n]` for `n ≥ 1152` (`twenty_primes`), and `density` |
+| `Unitary.lean`, `Ordinary.lean` | the two divisor functions: multiplicativity, local factors, valid options, `UCert.sound`, `OCert.sound` |
+| `Certificates.lean` | the eight certificates and the proofs (`decide +kernel`) that the checker accepts them |
+| `Main.lean` | the final statements on non-monotonicity |
+| `ZubBasic.lean` | `σ*_{-r}` for all `r > 1`: boundedness, small tails, large primes; tools for bounding the number of components from above and from below |
+| `ZubMighty.lean`, `ZubSixMighty.lean` | where the primes 5 and 7 are mighty (`five_not_mighty`, `five_mighty`, `seven_not_mighty`, `seven_mighty`) |
+| `ZubUpper.lean`, `ZubSixUpper.lean` | at most 3 components if 5 is not mighty; at most 5 if 7 is not mighty |
+| `ZubLower.lean`, `ZubSixLower.lean` | at least 5 components if 5 is mighty; at least 7 if 7 is mighty |
+| `ZubSmall.lean`, `ZubSixSmall.lean` | the exponents `t ≥ -1` |
+| `ZubMain.lean`, `ZubSixMain.lean` | the final statements on the numbers 4 and 6 |
+
+## Checking
+
+Toolchain: `leanprover/lean4:v4.37.0-rc2` with the matching Mathlib tag (see `lean-toolchain` and
+`lakefile.toml`).
+
+```bash
+lake exe cache get   # download the precompiled Mathlib
+lake build           # about five minutes
+lake env lean Audit.lean
+```
+
+`Audit.lean` prints the axioms used by the main theorems (58 statements); each line should read
+`depends on axioms: [propext, Classical.choice, Quot.sound]`.
+The development contains no `sorry`, no additional axioms and no `native_decide`: all the finite
+computations are evaluated by the Lean kernel.
+
+`lake build` prints many warnings and no errors.  The warnings are of three kinds, all harmless:
+Mathlib's style linters (the files have no Mathlib copyright header; the generated data files
+`Certificates.lean` and `DensityData.lean` have long lines), and Lake's repeated note that Mathlib
+"is designed for use with the module system".  To see only what matters:
+
+```bash
+lake build 2>&1 | grep -E "error|sorry|Build completed"
+```
+
+which should print a single line, beginning with `Build completed successfully`.
+
+The certificates in `Certificates.lean` and the table in `DensityData.lean` were generated by
+`../numerics/gen_lean.py`; `../numerics/refcheck.py` checks the same certificates independently
+in exact integer arithmetic.  `../numerics/zubrilina.py` recomputes (non-rigorously, with mpmath)
+the numbers quoted in Section 7 of the paper and searches the six gaps for values by brute force.

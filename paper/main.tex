@@ -1,0 +1,699 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,amsmath,amsthm,mathtools}
+\usepackage[margin=1.2in]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\su}{\sigma^*}
+\newcommand{\Ns}{\mathcal{N}^*}
+\newcommand{\cl}[1]{\overline{#1}}
+% The address of the repository with the Lean formalization.
+\newcommand{\repourl}{\url{https://github.com/luvudeshi/divisor-function-ranges}}
+
+\title[Ranges of divisor functions]{Counterexamples to two monotonicity conjectures on ranges of divisor functions}
+
+\author{Luv Udeshi}
+% \address{}
+% \email{}
+
+\date{December 2026}
+
+\subjclass[2020]{Primary 11A25; Secondary 11B05, 11N64, 68V20}
+\keywords{divisor function, unitary divisor function, closure of the range, connected components, formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Let $C_r$ be the number of connected components of the closure of the range of the divisor function $\sigma_{-r}$, and let $\Ns(t)$ be the corresponding number for the unitary divisor function $\su_t$. Achenjang and Berger conjectured that $C_r$ is monotone in $r$, and Defant conjectured that $\Ns(-r)$ is monotonically increasing in $r$ for $r>1$. We disprove both conjectures by showing that $C_r$ and $\Ns(-r)$ both take the values $251$, $253$, $252$, $251$ at $r=4.3$, $4.31$, $\frac{95}{22}$, $4.32$, respectively. We also prove that $\Ns(t)$ is never equal to $4$ or to $6$; to our knowledge, these are the first explicit examples of unitary Zubrilina numbers in the sense of Defant. All the results have been formally verified in the Lean~4 proof assistant.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For a real number $c$, the divisor function $\sigma_c$ is defined on the set $\N$ of positive integers by $\sigma_c(n)=\sum_{d\mid n}d^{c}$. Laatsch~\cite{Laatsch} showed that $\sigma_{-1}(\N)$ is dense in $[1,\infty)$ and asked whether it is equal to $\mathbb{Q}\cap[1,\infty)$; Weiner~\cite{Weiner} showed that it is not. Defant~\cite{DefantDensity} then considered the closures $\cl{\sigma_{-r}(\N)}$ for real $r>1$ and proved that $\sigma_{-r}(\N)$ is dense in the interval $[1,\zeta(r))$, or equivalently that $\cl{\sigma_{-r}(\N)}$ is connected, if and only if $r\le\eta$, where $\eta\approx1.8877909$ is an explicit constant. Sanna~\cite{Sanna} showed that, for every real $r>1$, the set $\cl{\sigma_{-r}(\N)}$ is a finite union of pairwise disjoint closed intervals, and gave an algorithm that computes these intervals. Let $C_r$ denote the number of connected components of $\cl{\sigma_{-r}(\N)}$. Zubrilina~\cite{Zubrilina} proved the bounds $\pi(r)+1\le C_r\le\frac12\exp\bigl(\frac12 r^{20/9}(\log r)^{-29/9}(1+o(1))\bigr)$ and showed that $C_r\neq4$ for every $r$. Achenjang and Berger~\cite{AB} improved the lower bound to $C_r\ge2^{\pi(r-1)}$ and showed that $C_r\neq6$ for every $r$. Complex exponents and number fields are treated in~\cite{DefantComplex,DefantConnected,Zhu}.
+
+A divisor $d$ of $n$ is \emph{unitary} if $\gcd(d,n/d)=1$. The \emph{unitary divisor function} is $\su_c(n)=\sum d^{c}$, the sum being over the unitary divisors $d$ of $n$; it is the multiplicative function with $\su_c(p^{e})=1+p^{ec}$ for all primes $p$ and all $e\ge1$. Defant~\cite{DefantUnitary} proved that $\cl{\su_{-r}(\N)}$ is connected if and only if $0<r\le\eta^*$, where $\eta^*\approx1.9742550$. He let $\Ns(t)$ denote the number of connected components of $\cl{\su_t(\N)}$ and called a positive integer $m$ a \emph{unitary Zubrilina number} if $\Ns(t)\ne m$ for every real number $t$. He remarked that no specific example of a unitary Zubrilina number is known, conjectured that there are infinitely many of them~\cite[Conjecture~3.1]{DefantUnitary}, and made the following second conjecture.
+
+\begin{conjecture}[Defant {\cite[Conjecture~3.2]{DefantUnitary}}]\label{conj:defant}
+For $r>1$, $\Ns(-r)$ is monotonically increasing as a function of $r$.
+\end{conjecture}
+
+As Defant notes, Conjecture~\ref{conj:defant} would imply that each of the sets $\{t\in\R:\Ns(t)=m\}$ is an interval. Achenjang and Berger made the analogous conjecture for the ordinary divisor functions, and remarked that a result to the effect that gaps ``do not close'' would resolve it in the affirmative.
+
+\begin{conjecture}[Achenjang--Berger {\cite[Section~7]{AB}}]\label{conj:AB}
+$C_r$ is monotone in $r$.
+\end{conjecture}
+
+In this paper we show that both conjectures are false.
+
+\begin{theorem}\label{thm:main}
+We have
+\[\Ns(-r)=C_r=
+\begin{cases}
+251&\text{if }r=\frac{43}{10},\\[2pt]
+253&\text{if }r=\frac{431}{100},\\[2pt]
+252&\text{if }r=\frac{95}{22},\\[2pt]
+251&\text{if }r=\frac{108}{25}.
+\end{cases}\]
+\end{theorem}
+
+Note that $\frac{43}{10}<\frac{431}{100}<\frac{95}{22}<\frac{108}{25}$, that is, $4.3<4.31<4.3181\ldots<4.32$.
+
+\begin{corollary}\label{cor:main}
+Conjectures~\ref{conj:defant} and~\ref{conj:AB} are false: the function $r\mapsto\Ns(-r)$ is not monotonically increasing on $(1,\infty)$, and the function $r\mapsto C_r$ is neither nondecreasing nor nonincreasing on $(1,\infty)$. Moreover, neither of the sets $\{t\in\R:\Ns(t)=251\}$ and $\{r>1:C_r=251\}$ is an interval.
+\end{corollary}
+
+The two functions take the same values at these four exponents, but the two closures are different sets, and their numbers of components differ for other values of $r$ (see Section~\ref{sec:numerics}). Numerical computations indicate that $r\mapsto\Ns(-r)$ increases from $249$ to $253$ in four steps at $r\approx4.274917$, $4.276513$, $4.302657$ and $4.304150$, decreases to $251$ in two steps at $r\approx4.317391$ and $r\approx4.319280$, and resumes its growth at $r\approx4.3299995$; see Figure~\ref{fig:steps}. They also indicate that these are the first two decreases of $\Ns(-r)$, and that the first two decreases of $C_r$ occur at $r\approx4.317058$ and $r\approx4.318949$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=125cm,y=0.75cm]
+  % horizontal coordinate is r - 4.26 ; levels 249..253 at heights 0.5..4.5
+  \draw[->] (0.0055,0) -- (0.0915,0) node[right] {$r$};
+  \draw[->] (0.0055,0) -- (0.0055,5.3) node[above] {$\Ns(-r)$};
+  \foreach \x/\l in {0.01/4.27,0.02/4.28,0.03/4.29,0.04/4.30,0.05/4.31,0.06/4.32,0.07/4.33,0.08/4.34} {\draw (\x,0.08) -- (\x,-0.08) node[below] {\scriptsize $\l$};}
+  \foreach \h/\l in {0.5/249,1.5/250,2.5/251,3.5/252,4.5/253} {\draw (0.0060,\h) -- (0.0050,\h) node[left] {\scriptsize $\l$};}
+  \draw[thick] (0.0055,0.5) -- (0.01492,0.5);
+  \draw[thick] (0.01492,1.5) -- (0.01651,1.5);
+  \draw[thick] (0.01651,2.5) -- (0.04266,2.5);
+  \draw[thick] (0.04266,3.5) -- (0.04415,3.5);
+  \draw[thick] (0.04415,4.5) -- (0.05739,4.5);
+  \draw[thick] (0.05739,3.5) -- (0.05928,3.5);
+  \draw[thick] (0.05928,2.5) -- (0.07000,2.5);
+  \draw[thick] (0.07000,3.5) -- (0.0880,3.5);
+  \draw[dotted] (0.01492,0.5) -- (0.01492,1.5) (0.01651,1.5) -- (0.01651,2.5) (0.04266,2.5) -- (0.04266,3.5) (0.04415,3.5) -- (0.04415,4.5) (0.05739,4.5) -- (0.05739,3.5) (0.05928,3.5) -- (0.05928,2.5) (0.07000,2.5) -- (0.07000,3.5);
+  \foreach \x/\y in {0.04/2.5,0.05/4.5,0.05818/3.5,0.06/2.5} {\fill (\x,\y) circle (1.7pt);}
+\end{tikzpicture}
+\caption{The function $r\mapsto\Ns(-r)$ for $4.266\le r\le4.348$. The four dots are the values established in Theorem~\ref{thm:main}; the positions of the jumps are numerical approximations.}\label{fig:steps}
+\end{figure}
+
+Our second result concerns values that $\Ns$ does not take.
+
+\begin{theorem}\label{thm:four}
+For every real number $t$ we have $\Ns(t)\notin\{4,6\}$. In other words, the numbers $4$ and $6$ are unitary Zubrilina numbers.
+\end{theorem}
+
+This is the unitary analogue of the theorems that $C_r\ne4$ \cite{Zubrilina} and that $C_r\ne6$ \cite{AB}. To the best of our knowledge, $4$ and $6$ are the first explicit examples of unitary Zubrilina numbers; Defant's conjecture that there are infinitely many of them remains open. The proof is modeled on Zubrilina's proof that $C_r\ne4$, and it gives more precise information. For $r>1$ and a prime $p$ let
+\[T_p=\sup\bigl\{\su_{-r}(n):\ n\in\N,\ \text{every prime factor of $n$ is larger than $p$}\bigr\}=\prod_{q>p}(1+q^{-r}),\]
+the product being over primes. By analogy with the $r$-mighty primes of~\cite{Zubrilina}, we say that $p$ is \emph{mighty} for the exponent $r$ if
+\[1+p^{-r}>(1+p^{-2r})\,T_p .\]
+
+\begin{theorem}\label{thm:five}
+Let $r>1$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item If $5$ is not mighty, then $\Ns(-r)\le3$.
+\item If $5$ is mighty and $7$ is not mighty, then $\Ns(-r)=5$.
+\item If $7$ is mighty, then $\Ns(-r)\ge7$.
+\end{enumerate}
+Moreover, $5$ is not mighty if $r\le\frac{11}5$ and mighty if $r\ge\frac73$, while $7$ is not mighty if $r\le\frac{12}5$ and mighty if $r\ge\frac{49}{20}$. In particular, $\Ns(-r)=5$ for every $r\in[\frac73,\frac{12}5]$.
+\end{theorem}
+
+Numerically, $5$ becomes mighty at $r\approx2.308269$ and $7$ at $r\approx2.428268$. At each of these two exponents two gaps open simultaneously, which is why the values $4$ and $6$ are skipped.
+
+Let us indicate why monotonicity fails. Since $\su_{-r}(n)=\prod_{p^e\,\|\,n}(1+p^{-er})$, the position of $\su_{-r}(n)$ is governed, to first order, by the sum of the numbers $q^{-r}$ over the prime powers $q$ exactly dividing $n$. For $r$ near $4.3$ the two numbers
+\[8^{-r}\qquad\text{and}\qquad 9^{-r}+11^{-r}+13^{-r}+16^{-r}\]
+are close to each other: at $r=4.31$ they are $1.2814\cdot10^{-4}$ and $1.3188\cdot10^{-4}$, and their difference $3.74\cdot10^{-6}$ is comparable to the total contribution $3.54\cdot10^{-6}$ of the terms that can still be added on the side of $8^{-r}$, namely $27^{-r}$, $49^{-r}$ and the numbers $q^{-r}$ for the primes $q>19$. Moreover, $8^{-r}$ decays more slowly than every term of the sum on the right. Consequently, as $r$ grows, the values $\su_{-r}(n)$ with $2^3\,\|\,n$ move to the right relative to the values $\su_{-r}(n)$ with $2^4\,\|\,n$, $3^2\,\|\,n$, $11\,\|\,n$ and $13\,\|\,n$. This drift closes gaps in front of clusters of values of the first kind, and opens gaps behind them. Two gaps open between $r=4.3$ and $r=4.31$, one gap closes between $r=4.31$ and $r=\frac{95}{22}$, and another one closes between $r=\frac{95}{22}$ and $r=4.32$; a detailed description is given in Section~\ref{sec:anatomy}.
+
+Achenjang and Berger observed that, for two integers $a\ne b$, the values $\sigma_{-r}(a)$ and $\sigma_{-r}(b)$ may coincide for more than one $r$, and expressed the belief that, if their conjecture were false, examples of this kind (which they obtain from vectors with equal $L_p$-norms) would be a good way to construct a counterexample~\cite[Section~7]{AB}. The counterexample found here is of a simpler kind: it involves no repeated coincidence, only the steady drift of $8^{-r}$ relative to the sum displayed above.
+
+The proof of Theorem~\ref{thm:main} has three ingredients. The first is a structure theorem (Theorem~\ref{thm:structure}) for multiplicative functions $f\ge1$, in the spirit of Sanna's algorithm~\cite{Sanna}: under explicit hypotheses on the local factors $f(p^e)$, it describes $\cl{f(\N)}$ as a finite union of explicit closed intervals. It applies to both $\sigma_{-r}$ and $\su_{-r}$. The second is an elementary estimate of Chebyshev type: every interval $(n,2n]$ with $n\ge1152$ contains at least $20$ primes (Proposition~\ref{prop:twenty}). Together with a finite table, it shows that for $r\le4.32$ no prime $q\ge23$ produces gaps. The third is a finite computation in exact integer arithmetic. For each of the four values of $r$ and each of the two functions, the closure is a union of $960$ intervals whose endpoints are known to a relative precision of about $6\cdot10^{-10}$, and a sweep through the sorted intervals counts the components; at each step the new interval either overlaps the union of the previous ones by at least $1.9\cdot10^{-8}$, or lies to the right of it at a distance of at least $2.1\cdot10^{-8}$ (Table~\ref{tab:results}). The proofs of Theorems~\ref{thm:four} and~\ref{thm:five} use the same structure theorem in two small cases, where it describes the closure as a union of four and of twelve intervals, respectively, together with an elementary analysis of the values of $\su_{-r}$ around six explicit gaps.
+
+Theorem~\ref{thm:main} contradicts two published conjectures, and its proof rests on a computation with small margins. For this reason we have formalized the proofs in the Lean~4 proof assistant~\cite{Lean4}, using the Mathlib library~\cite{Mathlib}. The formalization covers every theorem, corollary and proposition stated in this paper, and the lemmas in the generality in which they are used (for instance, Lemma~\ref{lem:large} is formalized for $\sigma_{-r}$ only when $4\le r\le\frac{108}{25}$). The finite computations are evaluated by the Lean kernel, so that no external program has to be trusted, and the formal proofs use no axioms beyond the three standard axioms of Lean. The formalization is available at
+\begin{center}
+\repourl
+\end{center}
+together with the programs used for the numerical experiments and a list relating the formal statements to the statements of this paper. The remarks, the margins in the last two columns of Table~\ref{tab:results}, the discussion in Section~\ref{sec:anatomy} and the numerical observations in Section~\ref{sec:numerics} are not part of the formalization.
+
+The paper is organized as follows. Section~\ref{sec:structure} contains the structure theorem. Section~\ref{sec:divisor} verifies its hypotheses for the two divisor functions, and Section~\ref{sec:primes} deals with large primes. Section~\ref{sec:count} describes the certified count of components and proves Theorem~\ref{thm:main}. Section~\ref{sec:anatomy} describes the gaps that open and close. Section~\ref{sec:four} proves Theorems~\ref{thm:four} and~\ref{thm:five}, and Section~\ref{sec:numerics} reports numerical observations and poses some questions.
+
+\section{A structure theorem}\label{sec:structure}
+
+Throughout this section $f\colon\N\to\R$ is a function such that
+\begin{equation}\label{eq:admissible}
+f(1)=1,\quad f(mn)=f(m)f(n)\ \text{ whenever }\gcd(m,n)=1,\quad 1\le f(n)\le B\ \text{ for all }n,
+\end{equation}
+for some constant $B$. For an integer $k\ge0$ we say that $n\in\N$ is \emph{$k$-rough} if every prime factor of $n$ is larger than $k$ (so $1$ is $k$-rough), and we put
+\[T_k=\sup\{f(n):n\text{ is $k$-rough}\}.\]
+Thus $1\le T_k\le B$ and $T_k$ is nonincreasing in $k$.
+
+\begin{lemma}\label{lem:tails}
+Let $k\ge1$ be an integer and let $q$ be a prime.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item If $k$ is not prime, then $T_{k-1}=T_k$.
+\item If $\omega$ is a real number with $f(q^e)\le\omega$ for all $e\ge0$, then $T_{q-1}\le\omega\,T_q$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If $k$ is not prime, an integer is $(k-1)$-rough if and only if it is $k$-rough. (b) A $(q-1)$-rough integer $n$ can be written as $n=q^en'$, where $n'$ is $q$-rough, and then $f(n)=f(q^e)f(n')\le\omega T_q$.
+\end{proof}
+
+\begin{definition}\label{def:options}
+Let $P\ge0$ be an integer and let $p$ be a prime. An \emph{option} is a pair $(\lambda,\mu)$ of real numbers with $0<\lambda\le\mu$. A finite set $O$ of options is \emph{valid for $p$} (with respect to $f$ and $P$) if
+\begin{enumerate}[label=\textup{(O\arabic*)},leftmargin=3em]
+\item for every $e\ge0$ there is $(\lambda,\mu)\in O$ with $\lambda\le f(p^e)\le\mu$;
+\item for every $(\lambda,\mu)\in O$, every real $Y\ge T_P$, every $v\in[\lambda,\mu Y]$ and every $\rho>1$ there is $e\ge0$ with $f(p^e)\le v\le f(p^e)\,Y\rho$.
+\end{enumerate}
+\end{definition}
+
+Condition (O2) says that the local factors $f(p^e)$ lying in $[\lambda,\mu]$ form a chain from $\lambda$ to $\mu$ whose consecutive ratios are at most $Y$, so that copies of an interval $[x,xY]$ scaled by these factors cover $[\lambda x,\mu xY]$ up to an arbitrarily small error.
+
+\begin{theorem}\label{thm:structure}
+Let $f$ satisfy~\eqref{eq:admissible}, let $P\ge0$, and let $p_1<\dots<p_s$ be the primes not exceeding $P$. Suppose that
+\begin{enumerate}[label=\textup{(\Alph*)},leftmargin=2.4em]
+\item for each $i$ a finite set $O_i$ of options is given which is valid for $p_i$;
+\item for every prime $q>P$, every $v\in[1,T_{q-1}]$ and every $\rho>1$ there is $e\ge0$ with $f(q^e)\le v\le f(q^e)\,T_q\,\rho$;
+\item $\inf_{M}T_M=1$.
+\end{enumerate}
+Then
+\[\cl{f(\N)}=\bigcup_{((\lambda_i,\mu_i))_{i}\in O_1\times\dots\times O_s}\Bigl[\,\prod_{i=1}^s\lambda_i\,,\ \prod_{i=1}^s\mu_i\cdot T_P\Bigr].\]
+In particular $\cl{f(\N)}$ is a union of at most $\prod_i|O_i|$ closed intervals.
+\end{theorem}
+
+We refer to Theorem~\ref{thm:structure} as the structure theorem. Its proof consists of three lemmas.
+
+\begin{lemma}\label{lem:rough}
+Assume \textup{(B)} and \textup{(C)}. For every $v\in[1,T_P]$ and every $\rho>1$ there is a $P$-rough $n$ such that $f(n)\le v\le\rho f(n)$.
+\end{lemma}
+\begin{proof}
+Let $\rho_0=\sqrt{\rho}$ and, using (C) and the monotonicity of $T_k$, choose $M\ge P$ with $T_M\le\rho_0$. We prove, by downward induction on $k\in\{P,\dots,M\}$, the following claim: for every $v\in[1,T_k]$ and every $\rho'>1$ there is a $k$-rough $n$ with $f(n)\le v\le f(n)\,T_M\,\rho'$. For $k=M$ we take $n=1$. Let $P\le k<M$, put $q=k+1$ and assume the claim for $q$. If $q$ is not prime, then $T_k=T_q$ by Lemma~\ref{lem:tails}(a) and every $q$-rough integer is $k$-rough, so the claim for $k$ follows. Suppose that $q$ is prime, let $v\in[1,T_k]$ and $\rho'>1$, and put $\rho_1=\sqrt{\rho'}$. By (B) there is $e\ge0$ with $f(q^e)\le v\le f(q^e)T_q\rho_1$. Let $v'=v/f(q^e)$, so $1\le v'\le T_q\rho_1$. If $v'\le T_q$, the induction hypothesis gives a $q$-rough $n'$ with $f(n')\le v'\le f(n')T_M\rho_1$. If $v'>T_q$, the induction hypothesis applied to $T_q$ gives a $q$-rough $n'$ with $f(n')\le T_q\le f(n')T_M\rho_1$, hence $f(n')\le v'\le T_q\rho_1\le f(n')T_M\rho_1^2$. In both cases $n=q^en'$ is $k$-rough, $f(n)=f(q^e)f(n')$ and $f(n)\le v\le f(n)T_M\rho'$.
+
+The claim for $k=P$ and $\rho'=\rho_0$ gives a $P$-rough $n$ with $f(n)\le v\le f(n)T_M\rho_0\le\rho f(n)$.
+\end{proof}
+
+\begin{lemma}\label{lem:fill}
+Assume \textup{(A)}, \textup{(B)} and \textup{(C)}. Let $(\lambda_i,\mu_i)\in O_i$ for $1\le i\le s$, and put $x=\prod_i\lambda_i$, $y=\prod_i\mu_i$. For every $v\in[x,yT_P]$ and every $\rho>1$ there is $n\in\N$ with $f(n)\le v\le\rho f(n)$.
+\end{lemma}
+\begin{proof}
+For $0\le j\le s$ let $x_j=\prod_{i\le j}\lambda_i$ and $y_j=\prod_{i\le j}\mu_i$. We prove by induction on $j$ that for every $v\in[x_j,y_jT_P]$ and every $\rho>1$ there is an $n$, all of whose prime factors belong to $\{p_1,\dots,p_j\}$ or exceed $P$, with $f(n)\le v\le\rho f(n)$. For $j=0$ this is Lemma~\ref{lem:rough}. Let $j\ge1$, $v\in[x_j,y_jT_P]$, $\rho>1$ and $\rho_1=\sqrt\rho$. Put $Y=y_{j-1}T_P/x_{j-1}$; then $Y\ge T_P$ and $v/x_{j-1}\in[\lambda_j,\mu_jY]$, so by (O2) there is $e\ge0$ with $f(p_j^e)\le v/x_{j-1}\le f(p_j^e)Y\rho_1$. Thus $v'=v/f(p_j^e)$ satisfies $x_{j-1}\le v'\le y_{j-1}T_P\rho_1$. If $v'\le y_{j-1}T_P$ we apply the induction hypothesis to $v'$, and otherwise to $y_{j-1}T_P$; exactly as in the proof of Lemma~\ref{lem:rough} we obtain $n'$, coprime to $p_j$, with $f(n')\le v'\le\rho_1^2f(n')$. Then $n=p_j^en'$ has the required properties.
+\end{proof}
+
+\begin{lemma}\label{lem:cover}
+Assume \textup{(A)}. For every $n\in\N$ there are $(\lambda_i,\mu_i)\in O_i$ $(1\le i\le s)$ with $\prod_i\lambda_i\le f(n)\le\prod_i\mu_i\cdot T_P$.
+\end{lemma}
+\begin{proof}
+Write $n=p_1^{e_1}\cdots p_s^{e_s}n'$, where $n'$ is $P$-rough. By (O1) there are options with $\lambda_i\le f(p_i^{e_i})\le\mu_i$, and $1\le f(n')\le T_P$. It remains to multiply these inequalities.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:structure}]
+Let $U$ be the union on the right-hand side. By Lemma~\ref{lem:cover}, $f(\N)\subseteq U$, and $U$ is closed, so $\cl{f(\N)}\subseteq U$. Conversely, let $v\in U$ and $\varepsilon>0$. By Lemma~\ref{lem:fill} with $\rho=1+\varepsilon/(2v)$ there is $n$ with $0\le v-f(n)\le(\rho-1)f(n)\le(\rho-1)v<\varepsilon$. Hence $v\in\cl{f(\N)}$.
+\end{proof}
+
+\section{The two divisor functions}\label{sec:divisor}
+
+Fix a real number $r>1$. Both $f=\su_{-r}$ and $f=\sigma_{-r}$ satisfy~\eqref{eq:admissible} with $B=\zeta(r)$, and (C) holds because $f(n)\le\prod_{p\mid n}(1-p^{-r})^{-1}$. Their local factors are
+\[\su_{-r}(p^e)=1+p^{-er}\quad(e\ge1),\qquad \sigma_{-r}(p^e)=\sum_{i=0}^{e}p^{-ir}\quad(e\ge0).\]
+The next two lemmas provide valid sets of options. Each of these sets consists of finitely many singletons $(\lambda,\lambda)$ together with one block, which gathers all the remaining exponents.
+
+\begin{lemma}\label{lem:uopts}
+Let $f=\su_{-r}$, let $p\le P$ be prime, write $w_e=1+p^{-er}$, and let $A\ge1$ be an integer with
+\begin{equation}\label{eq:umerge}
+w_A\le w_{A+1}\,T_P .
+\end{equation}
+Then $O=\{(1,w_A)\}\cup\{(w_e,w_e):1\le e<A\}$ is valid for $p$.
+\end{lemma}
+\begin{proof}
+Condition (O1) holds because $f(p^0)=1$ and $w_e\in[1,w_A]$ for $e\ge A$, and (O2) is trivial for the singletons. For the block $(1,w_A)$, note first that $x\mapsto(1+x)/(1+p^{-r}x)$ is increasing on $[0,\infty)$, so $w_e/w_{e+1}\le w_A/w_{A+1}\le T_P$ for all $e\ge A$. Let $Y\ge T_P$, $v\in[1,w_AY]$ and $\rho>1$. If $v\le Y$ we take $e=0$. Otherwise, since $w_e\to1$, there is a least $e\ge A$ with $w_{e+1}Y<v$; then $v\le w_eY$ (by minimality if $e>A$, by assumption if $e=A$) and $w_e\le w_{e+1}T_P\le w_{e+1}Y<v$.
+\end{proof}
+
+\begin{lemma}\label{lem:oopts}
+Let $f=\sigma_{-r}$, let $p\le P$ be prime, write $g_e=\sigma_{-r}(p^e)$ and $\omega=(1-p^{-r})^{-1}=\lim_{e}g_e$, and let $A\ge0$ be an integer with
+\begin{equation}\label{eq:omerge}
+g_{A+1}\le g_A\,T_P .
+\end{equation}
+Then $O=\{(g_A,\omega)\}\cup\{(g_e,g_e):0\le e<A\}$ is valid for $p$.
+\end{lemma}
+\begin{proof}
+Condition (O1) holds because $g_e$ increases to $\omega$, and (O2) is trivial for the singletons. For the block $(g_A,\omega)$, note first that for $e\ge A$ we have $g_{e+1}-g_e=p^{-(e+1)r}\le g_{A+1}-g_A\le g_A(T_P-1)\le g_e(T_P-1)$, that is, $g_{e+1}\le g_eT_P$. Let $Y\ge T_P$, $v\in[g_A,\omega Y]$ and $\rho>1$. If $v\ge\omega$, choose $e\ge A$ with $g_e\ge\omega/\rho$; then $g_e\le v\le\omega Y\le g_eY\rho$. If $v<\omega$, let $e\ge A$ be least with $v<g_{e+1}$; then $g_e\le v<g_{e+1}\le g_eY$.
+\end{proof}
+
+The following lemma takes care of the primes $q>P$.
+
+\begin{lemma}\label{lem:large}
+Let $f$ be $\su_{-r}$ or $\sigma_{-r}$ and let $q$ be a prime. Suppose that there are primes $q<q_1<\dots<q_k$ with
+\begin{equation}\label{eq:dense}
+\sum_{i=1}^kq_i^{-r}\ge q^{-r}.
+\end{equation}
+Then condition \textup{(B)} of Theorem~\ref{thm:structure} holds for $q$.
+\end{lemma}
+\begin{proof}
+First, $1+q^{-r}\le1+\sum_iq_i^{-r}\le\prod_i(1+q_i^{-r})=f(q_1\cdots q_k)\le T_q$. For $f=\su_{-r}$ we have $f(q^e)\le1+q^{-r}=f(q)$ for all $e$, so $T_{q-1}\le f(q)T_q$ by Lemma~\ref{lem:tails}(b). Given $v\in[1,T_{q-1}]$, we take $e=0$ if $v\le T_q$, and $e=1$ otherwise, since then $f(q)\le T_q<v\le f(q)T_q$. For $f=\sigma_{-r}$ we have $g_{e+1}\le g_e(1+q^{-r})\le g_eT_q$ for all $e\ge0$ and $T_{q-1}\le\omega T_q$, and we argue as in the proof of Lemma~\ref{lem:oopts} with $A=0$ and $Y=T_q$.
+\end{proof}
+
+When $r\ge4$ the numbers $T_k$ can be bounded by a telescoping product.
+
+\begin{lemma}\label{lem:tailbound}
+Let $r\ge4$ and let $f$ be $\su_{-r}$ or $\sigma_{-r}$. For every integer $X\ge1$ we have $T_X\le1+X^{-3}$. Moreover, for integers $0\le P\le X$,
+\[T_P\le\prod_{P<q\le X}\omega_q\cdot\bigl(1+X^{-3}\bigr),\qquad \omega_q=\sup_{e}f(q^e)=\begin{cases}1+q^{-r}&(f=\su_{-r}),\\ (1-q^{-r})^{-1}&(f=\sigma_{-r}),\end{cases}\]
+where $q$ runs over primes.
+\end{lemma}
+\begin{proof}
+For every prime $q$ and every $e$ we have $f(q^e)\le(1-q^{-r})^{-1}\le q^4/(q^4-1)$. Hence, for an $X$-rough $n\le N$, $f(n)\le\prod_{X<k\le N}k^4/(k^4-1)$, the product being over all integers $k$. For $k\ge2$,
+\[\frac{1+(k-1)^{-3}}{1+k^{-3}}-1=\frac{(k-1)^{-3}-k^{-3}}{1+k^{-3}}\ge \frac{3k^{-4}}{1+k^{-3}}=\frac{3}{k^4+k}\ge \frac1{k^4-1},\]
+so $\prod_{X<k\le N}k^4/(k^4-1)\le(1+X^{-3})/(1+N^{-3})\le1+X^{-3}$. The second statement follows from Lemma~\ref{lem:tails} by induction on $X$.
+\end{proof}
+
+\begin{remark}\label{rem:finite}
+The hypotheses of Theorem~\ref{thm:structure} can be satisfied for every $r>1$. Indeed, the number of primes in $(q,2q]$ tends to infinity with $q$, so there is $P$ such that~\eqref{eq:dense} holds for all primes $q>P$, with $q_1,\dots,q_k$ the primes in $(q,2q]$; and since $T_P>1$ while $w_A/w_{A+1}\to1$ and $g_{A+1}/g_A\to1$ as $A\to\infty$, the conditions~\eqref{eq:umerge} and~\eqref{eq:omerge} hold for suitable cutoffs $A$. Thus Theorem~\ref{thm:structure} shows that $\cl{\su_{-r}(\N)}$ is a finite union of closed intervals for every $r>1$, which is the analogue for unitary divisor functions of Sanna's theorem~\cite{Sanna}; for $\sigma_{-r}$ the resulting description is a variant of Sanna's algorithm. In this paper we only use the cases $P=19$ and $4\le r\le\frac{108}{25}$ (in Section~\ref{sec:count}) and, for $\su_{-r}$, the cases $P\in\{3,5\}$ and $1<r\le\frac{49}{20}$ (in Section~\ref{sec:four}).
+\end{remark}
+
+\section{Primes in \texorpdfstring{$(n,2n]$}{(n,2n]} and large primes}\label{sec:primes}
+
+\begin{proposition}\label{prop:twenty}
+For every integer $n\ge1152$ the interval $(n,2n]$ contains at least $20$ primes.
+\end{proposition}
+\begin{proof}
+We follow Erd\H{o}s's proof of Bertrand's postulate. Let $N=\binom{2n}{n}$, so that $4^n<nN$ (this inequality holds for all $n\ge4$). For a prime $p$ let $v_p$ be the exponent of $p$ in $N$. Then $p^{v_p}\le2n$; $v_p\le1$ if $p>\sqrt{2n}$; $v_p=0$ if $2n/3<p\le n$; and $v_p=0$ if $p>2n$. Using $\prod_{p\le m}p\le4^m$ we get
+\[N\le (2n)^{\sqrt{2n}}\cdot4^{2n/3}\cdot(2n)^{\pi(2n)-\pi(n)} .\]
+If $(n,2n]$ contained at most $19$ primes we would have $4^n<n(2n)^{\sqrt{2n}+19}4^{2n/3}$. But $F(x)=\log x+(\sqrt{2x}+19)\log(2x)-\frac x3\log4$ is concave on $(\frac12,\infty)$, $F(18)>0$, and $F(1152)<0$ because $\sqrt{2\cdot1152}=48$ and $1152\cdot2304^{67}<2^{768}$. Hence $F(x)<0$ for all $x\ge1152$, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:dense}
+Let $0<r\le\frac{108}{25}$ and let $q\ge23$ be prime. Then there are primes $q<q_1<\dots<q_k$ satisfying~\eqref{eq:dense}.
+\end{proposition}
+\begin{proof}
+Since $(q/q_i)^r\ge(q/q_i)^{108/25}$ it suffices to treat $r=\frac{108}{25}$. If $q\ge1152$, take the primes in $(q,2q]$: there are at least $20$ of them by Proposition~\ref{prop:twenty}, and $(q/q_i)^{108/25}\ge2^{-108/25}\ge\frac1{20}$ because $2^{108}\le20^{25}$. If $23\le q<1152$, take all the primes in $(q,1400]$. That~\eqref{eq:dense} holds in these $182$ cases is checked by computing, for each of the $214$ primes $q'\in[23,1400]$, the integer $L(q')=\lfloor10^{20}q'^{-108/25}\rfloor$, which is characterized by the integer inequalities $L^{25}q'^{108}\le10^{500}<(L+1)^{25}q'^{108}$, and verifying that $L(q)+1\le\sum_{q<q'\le1400}L(q')$. The tightest case is $q=23$, where the ratio of the two sides is approximately $1.0746$.
+\end{proof}
+
+Thus, for $r\le\frac{108}{25}$, hypothesis (B) of the structure theorem holds with $P=19$ for both divisor functions, by Lemma~\ref{lem:large}.
+
+\section{Counting components: proof of Theorem~\ref{thm:main}}\label{sec:count}
+
+The following lemma lets us count the components of a finite union of intervals when the endpoints are only known through integer bounds.
+
+\begin{lemma}\label{lem:sweep}
+Let $[x_j,y_j]$ $(1\le j\le m)$ be real intervals with $x_j\le y_j$, let $s>0$, and let $x_j^-,x_j^+,y_j^-,y_j^+$ be nonnegative integers with
+\[x_j^-\le s\,x_j\le x_j^+,\qquad y_j^-\le s\,y_j\le y_j^+ .\]
+Consider the following procedure. If $x_1^-=0$, it fails. Otherwise it starts with $N=1$, $\mathit{sep}=0$, $\varphi=x_1^+$, $\psi=y_1^-$ and $\theta=y_1^+$, and then, for $j=2,\dots,m$ in turn, it proceeds as follows:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.5em]
+\item if $\mathit{sep}<x_j^-$, $x_j^+\le\psi$ and $\varphi\le y_j^-$, it replaces $\psi$ by $\max(\psi,y_j^-)$ and $\theta$ by $\max(\theta,y_j^+)$;
+\item otherwise, if $\theta<x_j^-$, it replaces $N$ by $N+1$, $\mathit{sep}$ by $\theta$, $\varphi$ by $x_j^+$, $\psi$ by $y_j^-$, and $\theta$ by $\max(\theta,y_j^+)$;
+\item otherwise, it fails.
+\end{enumerate}
+If the procedure does not fail, then $\bigcup_j[x_j,y_j]$ has exactly $N$ connected components.
+\end{lemma}
+\begin{proof}
+One shows by induction on $j$ that the intervals processed so far can be grouped into $N$ sets of consecutive indices such that the unions $V_1,\dots,V_N$ of the groups are closed, connected and pairwise disjoint, with $V_i\subseteq(-\infty,\mathit{sep}/s]$ for $i<N$ and $V_N\subseteq(\mathit{sep}/s,\theta/s]$, and such that $V_N$ contains two points $a\le b$ with $sa\le\varphi$ and $\psi\le sb$. In case (i) we have $x_j>\mathit{sep}/s$, $x_j\le b$ and $a\le y_j$, so $[x_j,y_j]$ meets $[a,b]\subseteq V_N$ and may be added to the last group (replacing $b$ by $\max(b,y_j)$). In case (ii) we have $x_j>\theta/s$, so $[x_j,y_j]$ lies strictly to the right of everything processed so far and starts a new group, with $a=x_j$ and $b=y_j$. Finally, a union of $N$ pairwise disjoint nonempty closed connected sets has exactly $N$ connected components.
+\end{proof}
+
+The order of the intervals is irrelevant for the validity of Lemma~\ref{lem:sweep}; to make the procedure succeed we sort the intervals by $x_j^-$.
+
+We now turn to the proof of Theorem~\ref{thm:main}. Let $r=a/b$ be one of $\frac{43}{10},\frac{431}{100},\frac{95}{22},\frac{108}{25}$, let $f$ be $\su_{-r}$ or $\sigma_{-r}$, and fix
+\[P=19,\qquad S=10^{20},\qquad X=1200 .\]
+For an integer $m\ge2$ let $L(m)=\lfloor S\,m^{-r}\rfloor$; this is the unique integer with
+\begin{equation}\label{eq:L}
+L(m)^b\,m^a\le S^b<(L(m)+1)^b\,m^a ,
+\end{equation}
+so that $L(m)\le Sm^{-r}<L(m)+1$. All real quantities will be bounded in terms of the integers $L(m)$, where $m$ is a prime in $(19,1200]$ (there are $188$ of them) or a power of a prime $p\le19$.
+
+By Lemma~\ref{lem:tailbound} and since $f$ is multiplicative, the number $T_{19}$ satisfies
+\[\prod_{19<q\le X}f(q^{j})\le T_{19}\le \prod_{19<q\le X}\omega_q\cdot(1+X^{-3}),\]
+with $j=1$ for $\su_{-r}$ and $j=2$ for $\sigma_{-r}$. Bounding each factor by means of $L(q)$ gives integers $t^-,t^+$ with $t^-\le S\,T_{19}\le t^+$. For instance, for $\su_{-431/100}$ we obtain
+\[1.00000281111081442347\le T_{19}\le 1.00000281168951975587 .\]
+In all eight cases $(t^+-t^-)/S<5.8\cdot10^{-10}$.
+
+For the primes $p\le19$ we use the options of Lemma~\ref{lem:uopts} with the cutoffs $A_2=5$, $A_3=3$ and $A_p=2$ for $5\le p\le19$ in the case of $\su_{-r}$, and those of Lemma~\ref{lem:oopts} with $A_2=4$, $A_3=2$ and $A_p=1$ for $5\le p\le19$ in the case of $\sigma_{-r}$. The hypotheses~\eqref{eq:umerge} and~\eqref{eq:omerge} are implied by the integer inequalities
+\begin{gather*}
+\bigl(S+L(p^{A})+1\bigr)\,S\le \bigl(S+L(p^{A+1})\bigr)\,t^-,\\
+\Bigl(S+\sum_{i=1}^{A+1}\bigl(L(p^i)+1\bigr)\Bigr)\,S\le \Bigl(S+\sum_{i=1}^{A}L(p^i)\Bigr)\,t^-,
+\end{gather*}
+respectively, which hold in all cases. In both cases there are $5\cdot3\cdot2^6=960$ choices of one option for each prime $p\le19$. Each option $(\lambda,\mu)$ comes with integer bounds $\lambda^-\le S\lambda\le\lambda^+$ and $\mu^-\le S\mu\le\mu^+$, expressed through the numbers $L(p^i)$; for the block of $\sigma_{-r}$ we use $\lfloor S^2/(S-L(p))\rfloor\le S\omega\le\lfloor S^2/(S-L(p)-1)\rfloor+1$.
+
+By Theorem~\ref{thm:structure}, whose hypotheses hold by Lemmas~\ref{lem:uopts}--\ref{lem:tailbound} and Proposition~\ref{prop:dense} (note that $4\le r\le\frac{108}{25}$), the closure $\cl{f(\N)}$ is therefore the union of the $960$ intervals $[\prod_p\lambda_p,\ \prod_p\mu_p\cdot T_{19}]$. Multiplying the bounds, we obtain for each of these intervals integer bounds at the scale $s=S^9$:
+\[x^-=S\prod_p\lambda_p^-,\qquad x^+=S\prod_p\lambda_p^+,\qquad y^-=t^-\prod_p\mu_p^-,\qquad y^+=t^+\prod_p\mu_p^+ .\]
+We sort the $960$ quadruples by $x^-$ and run the procedure of Lemma~\ref{lem:sweep}. It never fails, and it returns the numbers $N$ listed in Table~\ref{tab:results}. This proves Theorem~\ref{thm:main}, and Corollary~\ref{cor:main} follows at once.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llccc}
+\toprule
+function & $r$ & $N$ & smallest gap & smallest overlap\\
+\midrule
+$\su_{-r}$ & $43/10$ & $251$ & $2.09\cdot10^{-7}$ & $7.26\cdot10^{-8}$\\
+$\su_{-r}$ & $431/100$ & $253$ & $2.00\cdot10^{-7}$ & $5.70\cdot10^{-8}$\\
+$\su_{-r}$ & $95/22$ & $252$ & $2.87\cdot10^{-8}$ & $2.10\cdot10^{-8}$\\
+$\su_{-r}$ & $108/25$ & $251$ & $2.21\cdot10^{-7}$ & $1.91\cdot10^{-8}$\\
+\midrule
+$\sigma_{-r}$ & $43/10$ & $251$ & $2.09\cdot10^{-7}$ & $7.61\cdot10^{-8}$\\
+$\sigma_{-r}$ & $431/100$ & $253$ & $2.02\cdot10^{-7}$ & $5.97\cdot10^{-8}$\\
+$\sigma_{-r}$ & $95/22$ & $252$ & $2.11\cdot10^{-8}$ & $3.17\cdot10^{-8}$\\
+$\sigma_{-r}$ & $108/25$ & $251$ & $2.21\cdot10^{-7}$ & $2.96\cdot10^{-8}$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Results of the certified sweep. The smallest gap is the minimum of $(x_j^--\theta)/s$ over the steps that start a new group, and the smallest overlap is the minimum of $(\psi-x_j^+)/s$ over the other steps; both are differences of values that lie between $1$ and $1.07$. These are lower bounds for the true margins; in the case of the gaps they are smaller than the true values by about $6\cdot10^{-10}$, the uncertainty of the upper bound for $T_{19}$.}\label{tab:results}
+\end{table}
+
+\begin{remark}\label{rem:margins}
+The margins in Table~\ref{tab:results} are at least $30$ times larger than the uncertainty $6\cdot10^{-10}$ of the bounds for $T_{19}$, which is the only significant source of imprecision (the rounding errors are of order $10^{-18}$). The computation was carried out twice: by the Lean kernel, as part of the formal proof, and by an independent program in exact integer arithmetic.
+\end{remark}
+
+\section{The gaps that open and close}\label{sec:anatomy}
+
+In this section we describe the gaps that are responsible for Theorem~\ref{thm:main}. The statements about the four exponents $r\in\{4.3,\,4.31,\,\frac{95}{22},\,4.32\}$ were read off from the exact computation of Section~\ref{sec:count}, by recording which of the $960$ intervals belong to which component; they are not part of the formalization. The positions of the transitions between the four exponents are numerical. We consider $\su_{-r}$ first. We write $T=T_{19}=\prod_{q>19}(1+q^{-r})$ and, for brevity, $u(m_1,\dots,m_k)=\prod_i(1+m_i^{-r})$.
+
+With the cutoffs of Section~\ref{sec:count}, each of the $960$ intervals has the form $[\su_{-r}(n),\su_{-r}(m)\,T]$, where $n=\prod_{p}p^{e_p}$ over the primes $p\le19$ for which a singleton $e_p\in\{1,\dots,A_p-1\}$ was chosen, and $m$ is $n$ times the product of $p^{A_p}$ over the other primes $p\le19$. Every component of $\cl{\su_{-r}(\N)}$ is therefore of the form $[\su_{-r}(n),\su_{-r}(m)\,T]$ for suitable integers $n$ and $m$. For orientation, Table~\ref{tab:sizes} lists the sizes of the relevant terms at $r=4.31$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+$m$ & $8$ & $9$ & $11$ & $13$ & $16$ & $17$ & $19$ & $25$ & $27$ & $49$\\
+\midrule
+$10^6\,m^{-r}$ & $128.14$ & $77.13$ & $32.48$ & $15.81$ & $6.46$ & $4.97$ & $3.08$ & $0.94$ & $0.68$ & $0.05$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The numbers $m^{-r}$ for some prime powers $m$, at $r=4.31$, in units of $10^{-6}$. In the same units, $T-1$ is $2.81$.}\label{tab:sizes}
+\end{table}
+
+Let $c\in\{1,5,7,35\}$ and let $\kappa_c$ be the product of the factors $1+p^{-2r}$ over those $p\in\{5,7\}$ that do not divide $c$. Three of the $960$ intervals are relevant: the interval $\Lambda_c$ whose right endpoint is
+\[\alpha_c=\su_{-r}(2^3\cdot17\cdot19\cdot c)\,u(27,121,169)\,\kappa_c\,T,\]
+the interval $M_c=[\beta_c,\ \beta_c\,\kappa_c\,T]$ with
+\[\beta_c=\su_{-r}(2^4\cdot3^2\cdot11\cdot13\cdot17\cdot19\cdot c),\]
+and the interval whose left endpoint is $\gamma_c=\su_{-r}(2^3\cdot13\cdot c)$. Canceling common factors we see that
+\begin{align}
+\beta_c\,\kappa_c\,T<\gamma_c\quad&\Longleftrightarrow\quad u(9,11,16,17,19)\,\kappa_c\,T<1+8^{-r},\label{eq:open}\\
+\alpha_c<\beta_c\quad&\Longleftrightarrow\quad u(8,27,121,169)\,\kappa_c\,T<u(9,11,13,16).\label{eq:close}
+\end{align}
+To first order, \eqref{eq:open} says that $8^{-r}$ exceeds $9^{-r}+11^{-r}+16^{-r}+17^{-r}+19^{-r}+(T-1)$ plus the terms $25^{-r}$, $49^{-r}$ coming from $\kappa_c$, and~\eqref{eq:close} says that $8^{-r}+27^{-r}+(T-1)$ plus the terms from $\kappa_c$ is less than $9^{-r}+11^{-r}+13^{-r}+16^{-r}$. Since $8^{-r}$ decays more slowly than the terms it is compared with, increasing $r$ makes~\eqref{eq:open} true and~\eqref{eq:close} false: the two intervals containing the factor $1+8^{-r}$ move to the right relative to $M_c$, one of them away from $M_c$ and the other one toward it.
+
+We can now describe what happens at the four exponents. Between $r=4.3$ and $r=4.31$ two gaps open. Let $c\in\{1,7\}$. At $r=4.3$ the interval $M_c$ and the number $\gamma_c$ lie in the same component; for $c=1$ this is the second component from the left, namely
+\[[\su_{-r}(3^2),\ \su_{-r}(2^3\cdot3^3\cdot5^2\cdot7^2\cdot11^2\cdot13\cdot17\cdot19)\,T].\]
+At $r=4.31$, and at the two larger exponents, this component has split into two components, which are separated by the gap $(\beta_c\kappa_cT,\gamma_c)$; for $c=1$ they are
+\[[\su_{-r}(3^2),\ \beta_1\kappa_1T]\qquad\text{and}\qquad[\gamma_1,\ \su_{-r}(2^3\cdot3^3\cdot5^2\cdot7^2\cdot11^2\cdot13\cdot17\cdot19)\,T].\]
+
+Between $r=4.31$ and $r=\frac{95}{22}$ one gap closes. At $r=4.3$ and at $r=4.31$ the interval $(\alpha_5,\beta_5)$ is a gap. At $r=4.31$ it separates the $20$th and the $21$st component from the left, which are
+\[[\su_{-r}(2^4\cdot3^2\cdot5\cdot11\cdot17\cdot19),\ \alpha_5]\qquad\text{and}\qquad M_5=[\beta_5,\ \beta_5\,(1+7^{-2r})\,T],\]
+and $\beta_5/\alpha_5-1\approx2.00\cdot10^{-7}$. At $r=\frac{95}{22}$ we have $\beta_5/\alpha_5-1\approx-2.10\cdot10^{-8}$, and the two components have merged into the single component $[\su_{-r}(2^4\cdot3^2\cdot5\cdot11\cdot17\cdot19),\ \beta_5(1+7^{-2r})\,T]$.
+
+Between $r=\frac{95}{22}$ and $r=4.32$ a second gap closes. At the first three exponents the interval $(\alpha_{35},\beta_{35})$ is a gap. At $r=\frac{95}{22}$ it separates the $32$nd and the $33$rd component, the latter being $M_{35}=[\beta_{35},\beta_{35}T]$, and $\beta_{35}/\alpha_{35}-1\approx2.93\cdot10^{-8}$. At $r=4.32$ we have $\beta_{35}/\alpha_{35}-1\approx-1.91\cdot10^{-8}$, and the two components have merged. Apart from these changes, the partition of the $960$ intervals into components is the same at the four exponents. This accounts for the values $251$, $253$, $252$, $251$.
+
+The inequalities~\eqref{eq:open} and~\eqref{eq:close} also locate the transitions. Numerically, for $r\in[4.2,4.4]$ the inequality~\eqref{eq:open} holds if and only if $r>\rho_c$, where
+\[\rho_{35}\approx4.274917,\qquad\rho_5\approx4.276513,\qquad\rho_7\approx4.302657,\qquad\rho_1\approx4.304150,\]
+and the inequality~\eqref{eq:close} holds for $c=5$ if and only if $r<4.317391$, and for $c=35$ if and only if $r<4.319280$; these values were computed with $40$ significant digits. The six numbers coincide, to the precision of our floating-point computations (Section~\ref{sec:numerics}), with the six consecutive values of $r$ at which the number of components changes: it increases by one at each $\rho_c$, from $249$ to $253$, and then decreases twice. Thus the same gap opens four times, once for each $c$, and the gap on the other side of $M_c$ closes for $c=5$ and for $c=35$. For $c\in\{1,7\}$ the inequality~\eqref{eq:close} fails at the four exponents, and the intervals $\Lambda_c$ and $M_c$ overlap.
+
+After division by $8^{-r}$, the inequality~\eqref{eq:close} for $c=5$ reads, to first order,
+\[1+(8/27)^{r}+(8/49)^r+\dots+8^r(T-1)<(8/9)^r+(8/11)^r+(8/13)^r+(8/16)^r,\]
+and at $r=4.31$ the two sides are $1.0276$ and $1.0292$. At this point the right-hand side decreases with $r$ about seven times as fast as the left-hand side, so the inequality fails shortly afterward.
+
+There is nothing special about the prime power $8$. One should expect such collisions whenever a prime power $q_0$ and a set $Q$ of larger prime powers satisfy $q_0^{-r}\approx\sum_{q\in Q}q^{-r}$ at a value of $r$ at which the remaining terms are small enough for the clusters involved to be bounded by gaps. We therefore expect that $\Ns(-r)$ and $C_r$ decrease infinitely often (Question~\ref{q:infinitely}).
+
+For $\sigma_{-r}$ the picture is the same, with different clusters. Let $T'=\prod_{q>19}(1-q^{-r})^{-1}$. At $r=4.31$ the numbers
+\[\sigma_{-r}(2^3\cdot3)\,(1-7^{-r})^{-1}\,T'\qquad\text{and}\qquad\sigma_{-r}(2^2\cdot3^2\cdot7\cdot11\cdot13)\]
+are the endpoints of a gap of $\cl{\sigma_{-r}(\N)}$; at $r=\frac{95}{22}$ the first number exceeds the second one and the two components have merged. Similarly, the gap between $\sigma_{-r}(2^3\cdot3)\,T'$ and $\sigma_{-r}(2^2\cdot3^2\cdot11\cdot13)$, which is present at $r=\frac{95}{22}$, has disappeared at $r=4.32$. To first order, both events are governed by the comparison of $8^{-r}/\sigma_{-r}(4)$ with $9^{-r}/\sigma_{-r}(3)+11^{-r}+13^{-r}$; numerically they take place at $r\approx4.317058$ and $r\approx4.318949$.
+
+\section{The values \texorpdfstring{$4$}{4} and \texorpdfstring{$6$}{6}}\label{sec:four}
+
+In this section we prove Theorems~\ref{thm:four} and~\ref{thm:five}. The argument for the number $4$ is the unitary counterpart of the proof of the inequality $C_r\ne4$ given by Zubrilina in~\cite[Section~5]{Zubrilina}: as long as a certain inequality between local factors holds, there are at most three components; as soon as it fails, two gaps open at the same time and there are at least five. The number $6$ is excluded in the same way, one prime later.
+
+Throughout this section $r>1$, $f=\su_{-r}$, the numbers $T_k$ are those of Section~\ref{sec:structure}, and $w(m)=1+m^{-r}$; thus $f(p^e)=w(p^e)$ for every prime $p$ and every $e\ge1$. One has $T_k=\prod_{q>k}(1+q^{-r})$, the product being over primes, but the proofs below do not use this formula. Recall that a prime $p$ is \emph{mighty} (for the exponent $r$) if
+\begin{equation}\label{eq:mighty}
+w(p)>w(p^2)\,T_p .
+\end{equation}
+We begin by locating the exponents at which the primes $5$ and $7$ are mighty.
+
+\begin{lemma}\label{lem:thresholds}
+Let $r>1$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item If $r\le\frac{11}5$, then $5$ is not mighty.
+\item If $r\ge\frac73$, then $5$ is mighty.
+\item If $r\le\frac{12}5$, then $7$ is not mighty.
+\item If $r\ge\frac{49}{20}$, then $7$ is mighty.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) A computation shows that $\sum_{7\le q\le200}(5/q)^{11/5}\ge1$ (the sum is $1.0527\ldots$), the sum being over primes. Since $5/q<1$, the same inequality holds with the exponent $r\le\frac{11}5$, that is, $5^{-r}\le\sum_{7\le q\le200}q^{-r}$. Therefore $w(5)\le\prod_{7\le q\le200}(1+q^{-r})=f\bigl(\prod_{7\le q\le200}q\bigr)\le T_5\le w(25)\,T_5$.
+
+(c) In the same way, $\sum_{11\le q\le500}(7/q)^{12/5}\ge1$ (the sum is $1.0111\ldots$), and therefore $w(7)\le T_7\le w(49)\,T_7$ for $r\le\frac{12}5$.
+
+(b) Put $\delta=5^{-r}$ and $\kappa=\frac{19}{20}$. Since $r\ge\frac73$, we have $\delta\le5^{-7/3}<\frac1{40}$ and $p^{-r}=\delta\,(5/p)^r\le\delta\,(5/p)^{7/3}$ for every $p>5$. A computation gives $\sum_{7\le q\le2000}(5/q)^{7/3}<0.9470$, the sum being over primes, and, since $k^{-1/3}\le\frac2{25}$ for $k\ge2000$,
+\[\sum_{k>2000}\Bigl(\frac5k\Bigr)^{7/3}\le 5^{7/3}\cdot\frac{2}{25}\sum_{k>2000}\frac{1}{k^2}\le \frac{5^{7/3}}{25000}<0.0018 .\]
+Hence $\sum_{p\mid n}p^{-r}\le\kappa\delta$ for every $5$-rough $n$, and so
+$f(n)\le\prod_{p\mid n}(1+p^{-r})\le\exp(\kappa\delta)\le(1-\kappa\delta)^{-1}$. Thus $T_5\le(1-\kappa\delta)^{-1}$, and $w(25)\,T_5\le(1+\delta^2)/(1-\kappa\delta)<1+\delta$, because the last inequality is equivalent to $39\,\delta<1$.
+
+(d) We argue as in (b), with $\delta=7^{-r}$ and $\kappa=\frac{49}{50}$. Now $\delta\le7^{-49/20}<\frac1{100}$ and $\sum_{11\le q\le2000}(7/q)^{49/20}<0.9686$. Moreover $k^{-9/20}\le\frac{33}{1000}$ for $k\ge2000$, so that
+\[\sum_{k>2000}\Bigl(\frac7k\Bigr)^{49/20}\le 7^{49/20}\cdot\frac{33}{1000}\sum_{k>2000}\frac{1}{k^2}\le \frac{33\cdot7^{49/20}}{2\cdot10^{6}}<0.0020 .\]
+Hence $\sum_{p\mid n}p^{-r}\le\kappa\delta$ for every $7$-rough $n$, so $T_7\le(1-\kappa\delta)^{-1}$ and $w(49)\,T_7\le(1+\delta^2)/(1-\kappa\delta)<1+\delta$, because the last inequality is equivalent to $99\,\delta<1$.
+\end{proof}
+
+\begin{lemma}\label{lem:chain}
+Let $q$ be a prime which is not mighty, that is, $w(q)\le w(q^2)\,T_q$. Then condition \textup{(B)} of Theorem~\ref{thm:structure} holds for $q$.
+\end{lemma}
+\begin{proof}
+As in the proof of Lemma~\ref{lem:uopts}, $w(q^e)\le w(q^{e+1})\,T_q$ for all $e\ge1$, and $T_{q-1}\le w(q)\,T_q$ by Lemma~\ref{lem:tails}(b). Let $v\in[1,T_{q-1}]$. If $v\le T_q$ we take $e=0$. Otherwise, since $w(q^e)\to1$, there is a least $e\ge1$ with $w(q^{e+1})\,T_q<v$, and then $w(q^e)\le w(q^{e+1})\,T_q<v\le w(q^e)\,T_q$.
+\end{proof}
+
+We first treat the prime $5$.
+
+\begin{proposition}\label{prop:atmost3}
+Let $1<r\le\frac73$ and suppose that $5$ is not mighty. Then $\Ns(-r)\le3$.
+\end{proposition}
+\begin{proof}
+We apply Theorem~\ref{thm:structure} with $P=3$ and with the options of Lemma~\ref{lem:uopts} for $p=2$ and $p=3$, both with $A=2$, and we begin by checking its hypotheses. We have $T_3\ge f(5\cdot7)\ge1+5^{-r}+7^{-r}$. For $p=3$, the inequality~\eqref{eq:umerge} follows from $9^{-r}\le5^{-r}$. For $p=2$ it follows from $4^{-r}\le8^{-r}+5^{-r}+7^{-r}$, that is, from $(1/2)^r+(4/5)^r+(4/7)^r\ge1$; the left-hand side is decreasing in $r$ and exceeds $1.06$ at $r=\frac73$. Condition (B) holds for $q=5$ by Lemma~\ref{lem:chain}. For $7\le q\le19$ a computation shows that $\sum_{q<q'\le200}(q/q')^{7/3}\ge1$, the sum being over primes (it is $1.067\ldots$ for $q=7$ and larger than $2$ for the other four primes), so~\eqref{eq:dense} holds for every $r\le\frac73$ and Lemma~\ref{lem:large} applies. For $q\ge23$ we use Proposition~\ref{prop:dense} and Lemma~\ref{lem:large}. Finally, condition (C) holds for every $r>1$, as noted at the beginning of Section~\ref{sec:divisor}.
+
+Consequently $\cl{f(\N)}$ is the union of four intervals $I_n$, one for each divisor $n$ of $6$:
+\begin{align*}
+I_1&=[\,1,\ w(4)w(9)\,T_3\,], & I_3&=[\,w(3),\ w(4)w(3)\,T_3\,],\\
+I_2&=[\,w(2),\ w(2)w(9)\,T_3\,], & I_6&=[\,w(2)w(3),\ w(2)w(3)\,T_3\,].
+\end{align*}
+Moreover $w(3)\le w(4)w(9)\,T_3$: as $T_3\ge f(5\cdot7\cdot11)\ge1+5^{-r}+7^{-r}+11^{-r}$, it suffices that $3^{-r}\le4^{-r}+9^{-r}+5^{-r}+7^{-r}+11^{-r}$, and $(3/4)^r+(1/3)^r+(3/5)^r+(3/7)^r+(3/11)^r$ is decreasing in $r$ and exceeds $1.07$ at $r=\frac73$. Hence $I_1\cap I_3\neq\emptyset$, and $\cl{f(\N)}=(I_1\cup I_3)\cup I_2\cup I_6$ is a union of three connected sets. It therefore has at most three connected components.
+\end{proof}
+
+\begin{proposition}\label{prop:atleast5}
+Let $r\ge\frac{11}5$ and suppose that $5$ is mighty. Then $\Ns(-r)\ge5$.
+\end{proposition}
+\begin{proof}
+Write $\delta_p=p^{-r}$ and $T=T_5$. Since $r\ge\frac{11}5$ we have
+\begin{equation}\label{eq:cbounds}
+\delta_2\le0.218,\qquad \delta_3\le0.41\,\delta_2,\qquad \delta_5\le0.134\,\delta_2,\qquad \delta_5\le0.33\,\delta_3,\qquad \delta_5\le0.62\,\delta_2^2 .
+\end{equation}
+By~\eqref{eq:mighty}, $T<w(5)/w(25)\le w(5)$. Together with~\eqref{eq:cbounds} this gives, by a direct computation with polynomials,
+\begin{align}
+w(4)\,w(3)\,w(5)\,T&<w(4)\,w(3)\,w(5)^2\le w(2),\label{eq:two}\\
+w(9)\,w(5)\,T&<w(9)\,w(5)^2\le w(3),\label{eq:three}
+\end{align}
+as well as
+\begin{equation}\label{eq:elem}
+w(9)\,w(5)\le w(3)\,w(25),\qquad w(5)\le w(4)\,w(25),\qquad w(8)\,w(5)\le w(4)\,w(25).
+\end{equation}
+Consider the four open intervals
+\begin{align*}
+G_1&=\bigl(w(4)w(3)w(25)\,T,\ w(4)w(3)w(5)\bigr), & G_2&=\bigl(w(4)w(3)w(5)\,T,\ w(2)\bigr),\\
+G_3&=\bigl(w(2)w(9)w(5)\,T,\ w(2)w(3)\bigr), & G_4&=\bigl(w(2)w(3)w(25)\,T,\ w(2)w(3)w(5)\bigr).
+\end{align*}
+They are nonempty by~\eqref{eq:mighty}, \eqref{eq:two}, \eqref{eq:three} and~\eqref{eq:mighty}, respectively, and
+\[f(1)=1<G_1<f(60)<G_2<f(2)<G_3<f(6)<G_4<f(30),\]
+where $x<G<y$ means that $x$ is at most the left endpoint and $y$ is at least the right endpoint of $G$; indeed $f(60)=w(4)w(3)w(5)$, $f(2)=w(2)$, $f(6)=w(2)w(3)$, $f(30)=w(2)w(3)w(5)$ and $T\ge1$. We claim that no $G_i$ contains a value of $f$. Then the $G_i$ are disjoint from $\cl{f(\N)}$, the five values displayed above lie in five different connected components, and the proposition follows.
+
+To prove the claim, write $n=2^a3^b5^cm$, where $m$ is $5$-rough, so that
+\[f(n)=f(2^a)\,f(3^b)\,f(5^c)\,f(m)\qquad\text{and}\qquad1\le f(m)\le T.\]
+For every prime $p$ we have $f(p^e)=w(p)$ if $e=1$ and $1\le f(p^e)\le w(p^2)$ if $e\ne1$; moreover $f(2^a)\le w(8)$ if $a\ge3$.
+
+We begin with $G_2$. If $a=1$, then $f(n)\ge w(2)$, and if $a\ne1$, then $f(n)\le w(4)w(3)w(5)\,T$. In both cases $f(n)\notin G_2$.
+
+Next we consider $G_3$. If $a\ne1$, then $f(n)\le w(4)w(3)w(5)\,T<w(2)$ by~\eqref{eq:two}. If $a=1$ and $b=1$, then $f(n)\ge w(2)w(3)$, and if $a=1$ and $b\ne1$, then $f(n)\le w(2)w(9)w(5)\,T$. Hence $f(n)\notin G_3$.
+
+For $G_4$, we have just seen that $f(n)<w(2)$ if $a\ne1$, and that $f(n)\le w(2)w(9)w(5)\,T<w(2)w(3)$ if $a=1$ and $b\ne1$, where the last inequality follows from~\eqref{eq:three}. If $a=b=1$, then $f(n)\ge w(2)w(3)w(5)$ or $f(n)\le w(2)w(3)w(25)\,T$ according as $c=1$ or $c\ne1$. Hence $f(n)\notin G_4$.
+
+Finally we consider $G_1$. If $a=1$, then $f(n)\ge w(2)>w(4)w(3)w(5)\,T\ge w(4)w(3)w(5)$ by~\eqref{eq:two}. If $a=0$, then $f(n)\le w(3)w(5)\,T$; if $a\ge3$, then $f(n)\le w(8)w(3)w(5)\,T$; and if $a=2$ and $b\ne1$, then $f(n)\le w(4)w(9)w(5)\,T$. By~\eqref{eq:elem}, each of these three bounds is at most $w(4)w(3)w(25)\,T$. In the remaining case $a=2$ and $b=1$, we have $f(n)\ge w(4)w(3)w(5)$ or $f(n)\le w(4)w(3)w(25)\,T$ according as $c=1$ or $c\ne1$. Hence $f(n)\notin G_1$.
+\end{proof}
+
+The prime $7$ is treated in the same way.
+
+\begin{proposition}\label{prop:atmost5}
+Let $1<r\le\frac{49}{20}$ and suppose that $7$ is not mighty. Then $\Ns(-r)\le5$.
+\end{proposition}
+\begin{proof}
+We apply Theorem~\ref{thm:structure} with $P=5$ and with the options of Lemma~\ref{lem:uopts}, with $A=3$ for $p=2$ and $A=2$ for $p=3$ and $p=5$. The inequalities~\eqref{eq:umerge} follow from $T_5\ge f(7)=w(7)$ and from $8^{-r},\,9^{-r},\,25^{-r}\le7^{-r}$. Condition (B) holds for $q=7$ by Lemma~\ref{lem:chain}. For $11\le q\le19$ a computation shows that $\sum_{q<q'\le200}(q/q')^{49/20}\ge1$, the sum being over primes (it exceeds $1.8$ for each of these four primes), so~\eqref{eq:dense} holds for every $r\le\frac{49}{20}$ and Lemma~\ref{lem:large} applies. For $q\ge23$ we use Proposition~\ref{prop:dense} and Lemma~\ref{lem:large}, and condition (C) holds as before.
+
+Consequently $\cl{f(\N)}$ is the union of twelve intervals $I_n$, one for each divisor $n$ of $60=2^2\cdot3\cdot5$:
+\[\cl{f(\N)}=\bigcup_{n\mid60}I_n,\qquad I_n=[\,f(n),\ f(n)\,g_n\,T_5\,],\]
+where $g_n$ is the product of those among the numbers $w(8)$, $w(9)$, $w(25)$ for which the corresponding prime $2$, $3$, $5$ does not divide $n$. We shall use the four inequalities
+\begin{equation}\label{eq:fourineq}
+\begin{aligned}
+w(5)&\le w(9)\,T_5, & w(5)&\le w(8)\,T_5,\\
+w(4)&\le w(8)\,w(5)\,T_5, &\qquad w(3)&\le w(4)\,w(9)\,w(5)\,T_5 .
+\end{aligned}
+\end{equation}
+Since $T_5\ge f(7\cdot11\cdot13\cdot17\cdot19\cdot23\cdot29)\ge1+\sum_{7\le q\le29}q^{-r}$, they follow from
+\begin{align*}
+5^{-r}&\le 9^{-r}+\textstyle\sum_{7\le q\le29}q^{-r}, & 5^{-r}&\le 8^{-r}+7^{-r}+11^{-r}+13^{-r}+17^{-r},\\
+4^{-r}&\le 8^{-r}+5^{-r}+7^{-r}+11^{-r}, & 3^{-r}&\le 4^{-r}+9^{-r}+5^{-r}+7^{-r}+11^{-r}+13^{-r}.
+\end{align*}
+After division by its left-hand side, each of these four inequalities states that a sum of terms $(a/b)^r$ with $a<b$ is at least $1$; such a sum is decreasing in $r$, and at $r=\frac{49}{20}$ each of the four sums exceeds $1.04$.
+
+Now consider the seven intervals $I_1$, $I_5$, $I_4$, $I_{20}$, $I_3$, $I_{15}$, $I_{12}$, in this order. The left endpoint of each of them is at least $1$, the left endpoint of $I_1$, and, by~\eqref{eq:fourineq}, it is at most the right endpoint of the preceding interval:
+\begin{align*}
+f(5)&=w(5)\le w(8)w(9)w(25)\,T_5, & f(4)&=w(4)\le w(8)w(9)w(5)\,T_5,\\
+f(20)&=w(4)w(5)\le w(4)w(9)w(25)\,T_5, & f(3)&=w(3)\le w(4)w(9)w(5)\,T_5,\\
+f(15)&=w(3)w(5)\le w(8)w(3)w(25)\,T_5, & f(12)&=w(4)w(3)\le w(8)w(3)w(5)\,T_5.
+\end{align*}
+It follows by induction that the union of the first $j$ of these intervals is an interval which contains $1$ and the right endpoint of the $j$th one. Hence $V=I_1\cup I_5\cup I_4\cup I_{20}\cup I_3\cup I_{15}\cup I_{12}$ is connected. Similarly $V'=I_2\cup I_{10}$ is connected, because $f(10)=w(2)w(5)\le w(2)w(9)w(25)\,T_5$. Therefore
+\[\cl{f(\N)}=V\cup I_{60}\cup V'\cup I_6\cup I_{30}\]
+is a union of five connected sets, and it has at most five connected components.
+\end{proof}
+
+\begin{proposition}\label{prop:atleast7}
+Let $r\ge\frac{12}5$ and suppose that $7$ is mighty. Then $\Ns(-r)\ge7$.
+\end{proposition}
+\begin{proof}
+Since $r\ge\frac{12}5>\frac73$, the prime $5$ is mighty by Lemma~\ref{lem:thresholds}(b). Hence the proof of Proposition~\ref{prop:atleast5} applies; we keep its notation, in particular $\delta_p=p^{-r}$ and $T=T_5$, and we recall that the intervals $G_1,\dots,G_4$ contain no value of $f$. Note that $w(7)=f(7)\le T_5$, because $7$ is $5$-rough. Since $r\ge\frac{12}5$, we have $\delta_7\le0.45\,\delta_5$ and $\delta_7\le0.262\,\delta_2^2$; in particular $\delta_7\le\frac12\delta_p$ for $p\in\{2,3,5\}$ and $\delta_7\le\frac12\delta_2^2$, while $\delta_5<\delta_3<\delta_2\le\frac14$ by~\eqref{eq:cbounds}. Now, for real numbers $0<x\le1$ and $0<y\le\frac14$,
+\begin{alignat*}{2}
+(1+y^2)(1+x)&\le(1+y)(1+x^2)&\qquad&\text{if }x\le\tfrac12y,\\
+(1+y^3)(1+x)&\le(1+y^2)(1+x^2)&&\text{if }x\le\tfrac12y^2,
+\end{alignat*}
+since $y^2+x+y^2x\le y$ in the first case and $y^3+x+y^3x\le y^2$ in the second. Consequently
+\begin{equation}\label{eq:elem7}
+w(p^2)\,w(7)\le w(p)\,w(49)\quad(p=2,3,5),\qquad w(8)\,w(7)\le w(4)\,w(49).
+\end{equation}
+Consider the two open intervals
+\begin{align*}
+G_5&=\bigl(w(4)w(3)w(5)w(49)\,T_7,\ w(4)w(3)w(5)w(7)\bigr),\\
+G_6&=\bigl(w(2)w(3)w(5)w(49)\,T_7,\ w(2)w(3)w(5)w(7)\bigr),
+\end{align*}
+which are nonempty because $7$ is mighty. With the same convention as before,
+\[f(1)<G_1<f(60)<G_5<f(420)<G_2<f(2)<G_3<f(6)<G_4<f(30)<G_6<f(210);\]
+indeed $f(420)=w(4)w(3)w(5)w(7)$ and $f(210)=w(2)w(3)w(5)w(7)$, while $w(49)\,T_7\ge1$ and $w(7)\le T_5$. It remains to show that $G_5$ and $G_6$ contain no value of $f$, for then the seven values displayed above lie in seven different connected components of $\cl{f(\N)}$.
+
+Write $n=2^a3^b5^c7^dm$, where $m$ is $7$-rough, so that $f(n)=f(2^a)f(3^b)f(5^c)f(7^d)f(m)$ and $1\le f(m)\le T_7$.
+
+We begin with $G_6$. If $a=b=c=1$, then $f(n)\ge w(2)w(3)w(5)w(7)$ or $f(n)\le w(2)w(3)w(5)w(49)\,T_7$ according as $d=1$ or $d\ne1$. Otherwise the exponent of some $p\in\{2,3,5\}$ in $n$ is different from $1$, and then, by~\eqref{eq:elem7},
+\[f(n)\le w(2)w(3)w(5)\,\frac{w(p^2)}{w(p)}\,w(7)\,T_7\le w(2)w(3)w(5)w(49)\,T_7 .\]
+In both cases $f(n)\notin G_6$.
+
+Now we consider $G_5$. If $a=1$, then, by~\eqref{eq:two},
+\[f(n)\ge w(2)>w(4)w(3)w(5)\,T_5\ge w(4)w(3)w(5)w(7).\]
+If $a=2$ and $b=c=1$, then $f(n)\ge w(4)w(3)w(5)w(7)$ or $f(n)\le w(4)w(3)w(5)w(49)\,T_7$ according as $d=1$ or $d\ne1$. If $a=2$ and the exponent of some $p\in\{3,5\}$ is different from $1$, then
+\[f(n)\le w(4)w(3)w(5)\,\frac{w(p^2)}{w(p)}\,w(7)\,T_7\le w(4)w(3)w(5)w(49)\,T_7 .\]
+Finally, if $a=0$ or $a\ge3$, then $f(2^a)\le w(8)$, and therefore
+\[f(n)\le w(8)w(3)w(5)w(7)\,T_7\le w(4)w(3)w(5)w(49)\,T_7,\]
+again by~\eqref{eq:elem7}. Hence $f(n)\notin G_5$.
+\end{proof}
+
+We can now prove the two theorems stated in the introduction.
+
+\begin{proof}[Proof of Theorem~\ref{thm:five}]
+The assertions about the exponents at which $5$ and $7$ are mighty are Lemma~\ref{lem:thresholds}. Let $r>1$. If $5$ is not mighty, then $r<\frac73$ by Lemma~\ref{lem:thresholds}(b), and $\Ns(-r)\le3$ by Proposition~\ref{prop:atmost3}. If $5$ is mighty, then $r>\frac{11}5$ by Lemma~\ref{lem:thresholds}(a), and $\Ns(-r)\ge5$ by Proposition~\ref{prop:atleast5}. If $7$ is not mighty, then $r<\frac{49}{20}$ by Lemma~\ref{lem:thresholds}(d), and $\Ns(-r)\le5$ by Proposition~\ref{prop:atmost5}. If $7$ is mighty, then $r>\frac{12}5$ by Lemma~\ref{lem:thresholds}(c), and $\Ns(-r)\ge7$ by Proposition~\ref{prop:atleast7}. This proves (a), (b) and (c). Finally, if $\frac73\le r\le\frac{12}5$, then $5$ is mighty and $7$ is not, so that $\Ns(-r)=5$ by (b).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:four}]
+Let $t\in\R$. If $t<-1$, then Theorem~\ref{thm:five}, applied with $r=-t$, shows that $\Ns(t)\le3$, $\Ns(t)=5$ or $\Ns(t)\ge7$. The remaining exponents are easy and were already discussed in~\cite[Section~1]{DefantUnitary}. If $t>0$, then $\su_t(n)\ge1+n^t$ for $n\ge2$, so that every bounded interval contains $\su_t(n)$ for only finitely many $n$. If $t=0$, then $\su_0(n)=2^{\omega(n)}$, where $\omega(n)$ is the number of distinct prime factors of $n$. In both cases $\su_t(\N)$ is an infinite closed discrete set, so that $\Ns(t)=\infty$. If $-1\le t<0$, then $\cl{\su_t(\N)}=[1,\infty)$ and $\Ns(t)=1$: indeed $\sum_pp^{t}$ diverges while $p^{t}\to0$, so the products $\prod_{p\in F}(1+p^{t})=\su_t\bigl(\prod_{p\in F}p\bigr)$ over finite sets $F$ of large primes approximate every $v\ge1$.
+\end{proof}
+
+\begin{remark}\label{rem:six}
+Numerically, the prime $5$ is mighty exactly when $r>r_5\approx2.308269$, and the prime $7$ exactly when $r>r_7\approx2.428268$; we have not tried to prove that the truth value of~\eqref{eq:mighty} changes only once, since this is not needed. Thus $\Ns(-r)$ passes from at most $3$ to $5$ at $r_5$, where the gaps $G_1$ and $G_4$ open simultaneously, being governed by the same inequality, and from $5$ to at least $7$ at $r_7$, where $G_5$ and $G_6$ open. The other values skipped by $\Ns$ (see Section~\ref{sec:numerics}) do not arise in this way: the next one, $10$, is skipped at $r\approx2.613675$, whereas, numerically, no further prime becomes mighty before $r\approx3.51$.
+\end{remark}
+
+\section{Numerical observations and questions}\label{sec:numerics}
+
+The observations of this section are numerical and are not claimed as theorems. We implemented the description of Theorem~\ref{thm:structure} in floating-point arithmetic (double precision), with $P$ and the cutoffs chosen automatically, and located by bisection the values of $r$ at which the number of components changes. Events that are simultaneous, or nearly so, cannot be separated reliably in this way.
+
+For $1<r\le4.6$ we found that $\Ns(-r)$ takes, in this order, the values
+\begin{multline*}
+1,2,3,5,7,8,9,11,12,13,14,15,16,17,18,19,20,22,24,30,36,41,46,49,51,54,\\
+56,59,61,62,63,69,75,76,81,84,89,91,92,98,103,\dots,250,251,252,253,\\
+252,251,252,254,256,\dots,537,538 .
+\end{multline*}
+The first eight transitions are listed in Table~\ref{tab:transitions}; the first of them takes place at Defant's constant $\eta^*$. Jumps by more than one occur because a single inequality between local factors can create gaps in several components at the same time. For example, the first four transitions take place at the roots of the equations
+\[1+p^{-r}=(1+p^{-2r})\prod_{q>p}(1+q^{-r}),\qquad p=3,\ 2,\ 5,\ 7,\]
+in this order; for $p=3$ this is the equation defining $\eta^*$ in~\cite{DefantUnitary}. The product on the right is the number $T_p$ of Section~\ref{sec:four}. For $p=5$ a gap opens between $\su_{-r}(5^2m)\,T_5$ and $\su_{-r}(5m)$ for $m=6$ and for $m=12$ simultaneously, and for $p=7$ a gap opens between $\su_{-r}(7^2m)\,T_7$ and $\su_{-r}(7m)$ for $m=30$ and for $m=60$; these are the gaps $G_4$, $G_1$, $G_6$ and $G_5$ of Section~\ref{sec:four}. We recomputed every jump by more than one up to $r=3.54$ with $80$ significant digits, and none of them splits into several events at a resolution of $10^{-40}$. The only decreases for $r\le4.6$ are the two described in Section~\ref{sec:anatomy}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$r\approx$ & $1.974255$ & $2.161929$ & $2.308269$ & $2.428268$ & $2.477030$ & $2.479220$ & $2.613675$ & $2.632423$\\
+\midrule
+$\Ns(-r)$ & $1\to2$ & $2\to3$ & $3\to5$ & $5\to7$ & $7\to8$ & $8\to9$ & $9\to11$ & $11\to12$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The first eight transitions of $\Ns(-r)$, located numerically.}\label{tab:transitions}
+\end{table}
+
+For the ordinary divisor function the sequence of values of $C_r$ begins
+\[1,2,3,5,7,9,10,12,13,14,15,16,17,18,19,20,22,24,30,\dots,\]
+with the first transition at $r\approx1.887791$, in agreement with~\cite{DefantDensity} and with the fact that $C_r\notin\{4,6\}$ \cite{AB,Zubrilina}. From $12$ on, the two sequences are almost identical (for instance, both contain $251,252,253,252,251,252,254$), although the transitions take place at slightly different values of $r$. The only decreases of $C_r$ for $r\le4.6$ are those from $253$ to $252$ and from $252$ to $251$, at $r\approx4.317058$ and $r\approx4.318949$.
+
+By Theorem~\ref{thm:four}, the numbers $4$ and $6$ are unitary Zubrilina numbers. For $r\le4.6$ the function $\Ns(-r)$ also skips the values $10$, $21$, $23$ and many larger ones (for instance $25,\dots,29$), and we expect that all of these are unitary Zubrilina numbers as well. Since $\Ns(-r)$ is not monotone, proving that $m$ is a unitary Zubrilina number requires, besides a rigorous analysis for small $r$, a proof that $\Ns(-r)>m$ for all large $r$. For $m=4$ and $m=6$ this is provided by Propositions~\ref{prop:atleast5} and~\ref{prop:atleast7}; in general, a unitary analogue of the bound $C_r\ge2^{\pi(r-1)}$ of~\cite{AB} would suffice.
+
+We conclude with some questions.
+
+\begin{question}\label{q:infinitely}
+Are there infinitely many $r_0>1$ at which $\Ns(-r)$ (respectively $C_r$) decreases? Is $r_0\approx4.317391$ (respectively $r_0\approx4.317058$) the smallest one?
+\end{question}
+
+\begin{question}\label{q:far}
+Is $\Ns(-r)\le\Ns(-s)$ whenever $s\ge r+1$? More generally, how large can $\Ns(-r)-\Ns(-s)$ be for $s>r>1$? The same questions can be asked for $C_r$.
+\end{question}
+
+\begin{question}\label{q:interval}
+For which positive integers $m$ is the set $\{t\in\R:\Ns(t)=m\}$ an interval? By Corollary~\ref{cor:main} it is not an interval for $m=251$; numerically the same happens for $m=252$, and these are the only exceptions visible for $r\le4.6$.
+\end{question}
+
+\begin{question}\label{q:ten}
+Is $10$ a unitary Zubrilina number? Are $21$ and $23$?
+\end{question}
+
+\section*{Acknowledgments}
+
+The exploration, the proofs, the formalization and the writing were carried out with extensive assistance from Claude (Anthropic).
+
+\begin{thebibliography}{99}
+
+\bibitem{AB}
+N.~Achenjang and A.~Berger, On gaps in the closures of images of divisor functions, \emph{Int. J. Number Theory} \textbf{15} (2019), 1023--1036. arXiv:1808.07550.
+
+\bibitem{DefantDensity}
+C.~Defant, On the density of ranges of generalized divisor functions, \emph{Notes Number Theory Discrete Math.} \textbf{21} (2015), no.~3, 80--87.
+
+\bibitem{DefantComplex}
+C.~Defant, Complex divisor functions, \emph{Anal. Geom. Number Theory} \textbf{1} (2016), 22--48.
+
+\bibitem{DefantConnected}
+C.~Defant, Connected components of complex divisor functions, \emph{J. Number Theory} \textbf{190} (2018), 56--71.
+
+\bibitem{DefantUnitary}
+C.~Defant, Ranges of unitary divisor functions, \emph{Integers} \textbf{18} (2018), Paper No.~A15. arXiv:1507.02654.
+
+\bibitem{Laatsch}
+R.~Laatsch, Measuring the abundancy of integers, \emph{Math. Mag.} \textbf{59} (1986), no.~2, 84--92.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, pp.~625--635.
+
+\bibitem{Mathlib}
+The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+
+\bibitem{Sanna}
+C.~Sanna, On the closure of the image of the generalized divisor function, \emph{Unif. Distrib. Theory} \textbf{12} (2017), no.~2, 77--90.
+
+\bibitem{Weiner}
+P.~A.~Weiner, The abundancy ratio, a measure of perfection, \emph{Math. Mag.} \textbf{73} (2000), no.~4, 307--310.
+
+\bibitem{Zhu}
+S.~Zhu, Connected components of the ranges of twisted divisor functions on number fields, preprint (2026), arXiv:2605.26482.
+
+\bibitem{Zubrilina}
+N.~Zubrilina, On the number of connected components of ranges of divisor functions, preprint (2017), arXiv:1711.02871.
+
+\end{thebibliography}
+
+\end{document}
