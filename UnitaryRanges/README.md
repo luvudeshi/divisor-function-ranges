@@ -38,10 +38,26 @@ over the integers all of whose prime factors exceed `p`, and say that `p` is *mi
 | `Nstar_eq_five_of_mem_Icc` | `N*(-r) = 5` for `7/3 ≤ r ≤ 12/5` |
 | `Nstar_eq_top_of_nonneg`, `Nstar_eq_one` | `N*(t) = ∞` for `t ≥ 0`, and `N*(t) = 1` for `-1 ≤ t < 0` |
 
+### The number 10 is a unitary Zubrilina number (`UnitaryRanges/ZubTenMain.lean`)
+
+Say that 5 is *strongly mighty* for `r` if `(1 + 9^(-r)) (1 + 25^(-r)) T_5 < 1 + 5^(-r)`
+(`StronglyMighty r`).
+
+| Lean name | statement |
+|---|---|
+| `Nstar_ne_ten`, `Nstar_ne_four_six_ten` | `N*(t) ≠ 10` for every real `t`; together with the above, `N*(t) ∉ {4, 6, 10}` |
+| `Nstar_le_nine` | if `r > 1` and 5 is not strongly mighty, then `N*(-r) ≤ 9` |
+| `eleven_le_Nstar` | if `r > 1` and 5 is strongly mighty, then `N*(-r) ≥ 11` |
+| `not_stronglyMighty`, `stronglyMighty` | 5 is not strongly mighty for `1 < r ≤ 5/2` and strongly mighty for `r ≥ 21/8` |
+| `nine_le_Nstar`, `Nstar_le_eleven` | `N*(-r) ≥ 9` for `r ≥ 5/2`, and `N*(-r) ≤ 11` for `5/2 ≤ r ≤ 21/8` |
+| `Nstar_eq_nine_or_eleven` | `N*(-r) ∈ {9, 11}` for `5/2 ≤ r ≤ 21/8` |
+| `Nstar_eq_nine`, `Nstar_eq_eleven` | `N*(-r) = 9` if `r ≥ 5/2` and 5 is not strongly mighty; `N*(-r) = 11` if `1 < r ≤ 21/8` and 5 is strongly mighty |
+| `Nstar_five_halves`, `Nstar_twentyone_eighths` | `N*(-5/2) = 9` and `N*(-21/8) = 11` |
+
 ### Definitions
 
 The statements above rest on the following definitions (`UnitaryRanges/Defs.lean`,
-`UnitaryRanges/Main.lean`, `UnitaryRanges/ZubSixMain.lean`).
+`UnitaryRanges/Main.lean`, `UnitaryRanges/ZubSixMain.lean`, `UnitaryRanges/ZubTenMain.lean`).
 
 ```lean
 noncomputable def unitarySigma (t : ℝ) (n : ℕ) : ℝ :=
@@ -56,6 +72,9 @@ def Rough (k n : ℕ) : Prop := 0 < n ∧ ∀ p : ℕ, p.Prime → p ∣ n → k
 noncomputable def tail (f : ℕ → ℝ) (k : ℕ) : ℝ := sSup (f '' {n | Rough k n})
 def Mighty (p : ℕ) (r : ℝ) : Prop :=
   (1 + ((p : ℝ) ^ (-r)) ^ 2) * tail (unitarySigma (-r)) p < 1 + (p : ℝ) ^ (-r)
+def StronglyMighty (r : ℝ) : Prop :=
+  (1 + ((3 : ℝ) ^ (-r)) ^ 2) * (1 + ((5 : ℝ) ^ (-r)) ^ 2) * tail (unitarySigma (-r)) 5 <
+    1 + (5 : ℝ) ^ (-r)
 ```
 
 A set of real numbers is an interval if and only if it is order connected (`Set.OrdConnected`).
@@ -66,8 +85,9 @@ A set of real numbers is an interval if and only if it is order connected (`Set.
 |---|---|---|
 | Theorem 1.3 | `Nstar_43_10`, `Nstar_431_100`, `Nstar_95_22`, `Nstar_108_25`, `Cnum_43_10`, `Cnum_431_100`, `Cnum_95_22`, `Cnum_108_25` | `Main.lean` |
 | Corollary 1.4 | `Nstar_not_monotone`, `Cnum_not_monotone`, `Nstar_levelSet_not_ordConnected`, `Cnum_levelSet_Ioi_not_ordConnected` | `Main.lean` |
-| Theorem 1.5 | `Nstar_ne_four_and_ne_six` | `ZubSixMain.lean` |
+| Theorem 1.5 | `Nstar_ne_four_six_ten` | `ZubTenMain.lean` |
 | Theorem 1.6 | (a) `Nstar_le_three`, (b) `Nstar_eq_five`, (c) `seven_le_Nstar`; the thresholds are `not_mighty_five`, `mighty_five`, `not_mighty_seven`, `mighty_seven`; the last assertion is `Nstar_eq_five_of_mem_Icc` | `ZubSixMain.lean` |
+| Theorem 1.7 | (a) `Nstar_le_nine`, (b) `eleven_le_Nstar`; the thresholds are `not_stronglyMighty`, `stronglyMighty`; the last two assertions are `Nstar_eq_nine_or_eleven`, `Nstar_five_halves`, `Nstar_twentyone_eighths` | `ZubTenMain.lean` |
 | the numbers `T_k` of Section 2 | `tail` | `Defs.lean` |
 | Lemma 2.1 | `tail_pred_eq`, `tail_pred_le` | `Tail.lean` |
 | Definition 2.2 | `OptsValid` | `Defs.lean` |
@@ -88,6 +108,10 @@ A set of real numbers is an interval if and only if it is order connected (`Set.
 | Proposition 7.4 | `usig_five_le_numComponents` | `ZubLower.lean` |
 | Proposition 7.5 | `usig_numComponents_le_five` | `ZubSixUpper.lean` |
 | Proposition 7.6 | `usig_seven_le_numComponents` | `ZubSixLower.lean` |
+| Section 8, identity (16) | `ten_tail_five_eq` | `ZubTenBasic.lean` |
+| Lemma 8.1 | (a) `not_stronglyMighty` (from `ten_not_strong`), (b) `stronglyMighty` (from `ten_strong`), (c) `ten_seven_strong`, `ten_four_strong` | `ZubTenMain.lean`, `ZubTenMighty.lean` |
+| Proposition 8.2 | (a) `usig_numComponents_le_nine`, (b) `usig_numComponents_le_eleven`; the description by twenty-four intervals is `tenUpper_closure_eq` | `ZubTenUpper.lean` |
+| Proposition 8.3 | (a) `usig_nine_le_numComponents`, (b) `usig_eleven_le_numComponents` | `ZubTenLower.lean` |
 | proof of Theorem 1.5, exponents `t ≥ -1` | `Nstar_eq_top_of_nonneg`, `Nstar_eq_one` | `ZubSmall.lean`, `ZubSixSmall.lean`, `ZubSixMain.lean` |
 
 The statements are formalized in the generality in which the paper uses them:
@@ -102,11 +126,14 @@ The statements are formalized in the generality in which the paper uses them:
   `f(q^e) ≤ q^4 / (q^4 - 1)` (`LocalBound4`), which covers both divisor functions when `r ≥ 4`.
 * The formal statements about mighty primes refer to the supremum `T_p`.  The product formula
   `T_p = ∏_{q > p} (1 + q^(-r))` is not formalized, and it is not needed.
+* Propositions 8.2 and 8.3 are stated in Lean with the condition on the prime 5 written out;
+  by `stronglyMighty_iff` (which rests on the identity `T_5 = (1 + 7^(-r)) T_7`) this is the
+  condition `StronglyMighty r` or its negation.
 * The decimal values quoted in the proofs (for instance "the sum is 1.0527…") are not
   formalized as such; the formal proofs establish the inequalities in which they occur.
 
-Not formalized: Remarks 3.5, 5.2 and 7.7, Section 6, Section 8, Figure 1, and the two columns of
-margins in Table 1 (the column `N` of that table is Theorem 1.3).
+Not formalized: Remarks 3.5, 5.2, 7.7 and 8.4, Section 6, Section 9, Figure 1, and the two columns
+of margins in Table 1 (the column `N` of that table is Theorem 1.3).
 
 ## Files
 
@@ -128,6 +155,11 @@ margins in Table 1 (the column `N` of that table is Theorem 1.3).
 | `ZubLower.lean`, `ZubSixLower.lean` | at least 5 components if 5 is mighty; at least 7 if 7 is mighty |
 | `ZubSmall.lean`, `ZubSixSmall.lean` | the exponents `t ≥ -1` |
 | `ZubMain.lean`, `ZubSixMain.lean` | the final statements on the numbers 4 and 6 |
+| `ZubTenData.lean`, `ZubTenBasic.lean` | tables of bounds for `q^(-5/2)` and `q^(-21/8)` over the primes `7 < q ≤ 2000`; bounds for the tails `T_P` from such tables (`ten_tail_ge`, `ten_tail_le`); `ten_tail_five_eq` |
+| `ZubTenMighty.lean` | where 5 is strongly mighty (`ten_not_strong`, `ten_strong`), and the two inequalities of Lemma 8.1(c) |
+| `ZubTenUpper.lean` | the closure as a union of twenty-four intervals for `1 < r ≤ 21/8`; at most 9 components if 5 is not strongly mighty; at most 11 for `5/2 ≤ r ≤ 21/8` |
+| `ZubTenLower.lean` | at least 9 components for `r ≥ 5/2`; at least 11 if 5 is strongly mighty |
+| `ZubTenMain.lean` | the final statements on the number 10 |
 
 ## Checking
 
@@ -136,18 +168,18 @@ Toolchain: `leanprover/lean4:v4.37.0-rc2` with the matching Mathlib tag (see `le
 
 ```bash
 lake exe cache get   # download the precompiled Mathlib
-lake build           # about five minutes
+lake build           # about ten minutes
 lake env lean Audit.lean
 ```
 
-`Audit.lean` prints the axioms used by the main theorems (58 statements); each line should read
+`Audit.lean` prints the axioms used by the main theorems (90 statements); each line should read
 `depends on axioms: [propext, Classical.choice, Quot.sound]`.
 The development contains no `sorry`, no additional axioms and no `native_decide`: all the finite
 computations are evaluated by the Lean kernel.
 
 `lake build` prints many warnings and no errors.  The warnings are of three kinds, all harmless:
 Mathlib's style linters (the files have no Mathlib copyright header; the generated data files
-`Certificates.lean` and `DensityData.lean` have long lines), and Lake's repeated note that Mathlib
+`Certificates.lean`, `DensityData.lean` and `ZubTenData.lean` have long lines), and Lake's repeated note that Mathlib
 "is designed for use with the module system".  To see only what matters:
 
 ```bash
@@ -158,8 +190,10 @@ which should print a single line, beginning with `Build completed successfully`.
 
 The certificates in `Certificates.lean` and the table in `DensityData.lean` were generated by
 `../numerics/gen_lean.py`; `../numerics/refcheck.py` checks the same certificates independently
-in exact integer arithmetic.  `../numerics/zubrilina.py` recomputes (non-rigorously, with mpmath)
-the numbers quoted in Section 7 of the paper and searches the six gaps for values by brute force.
+in exact integer arithmetic.  The tables in `ZubTenData.lean` were generated by
+`../numerics/gen_ten.py`.  `../numerics/zubrilina.py` and `../numerics/ten.py` recompute
+(non-rigorously, with mpmath) the numbers quoted in Sections 7 and 8 of the paper and search the
+ten gaps for values by brute force.
 
 ## License
 

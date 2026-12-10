@@ -72,3 +72,37 @@ open DivRanges
 #print axioms usig_numComponents_le_five
 #print axioms usig_seven_le_numComponents
 #print axioms unitary_seven_le_numComponents_of_nonneg
+
+-- the number 10 is a unitary Zubrilina number; `N*(-r) ∈ {9, 11}` between the two thresholds
+#print axioms Nstar_ne_ten
+#print axioms Nstar_levelSet_ten_eq_empty
+#print axioms Nstar_ne_four_six_ten
+#print axioms Nstar_le_nine
+#print axioms eleven_le_Nstar
+#print axioms Nstar_le_nine_or_eleven_le
+#print axioms Nstar_le_nine_of_le
+#print axioms eleven_le_Nstar_of_ge
+#print axioms nine_le_Nstar
+#print axioms Nstar_le_eleven
+#print axioms Nstar_eq_nine
+#print axioms Nstar_eq_eleven
+#print axioms Nstar_eq_nine_or_eleven
+#print axioms Nstar_five_halves
+#print axioms Nstar_twentyone_eighths
+#print axioms Nstar_levelSet_nine_eleven_nonempty
+#print axioms stronglyMighty_iff
+#print axioms not_stronglyMighty
+#print axioms stronglyMighty
+#print axioms StronglyMighty.lt
+#print axioms StronglyMighty.mighty_seven
+#print axioms ten_not_strong
+#print axioms ten_strong
+#print axioms ten_seven_strong
+#print axioms ten_four_strong
+#print axioms ten_tail_five_eq
+#print axioms ten_tail_ge
+#print axioms ten_tail_le
+#print axioms usig_numComponents_le_nine
+#print axioms usig_numComponents_le_eleven
+#print axioms usig_nine_le_numComponents
+#print axioms usig_eleven_le_numComponents

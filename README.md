@@ -9,7 +9,12 @@ closures of the ranges of the divisor function `σ_{-r}` and of the unitary divi
 - `N*(-r) = C_r = 251, 253, 252, 251` at `r = 43/10, 431/100, 95/22, 108/25`, which disproves the
   monotonicity conjectures of Defant (arXiv:1507.02654, Conjecture 3.2) and of Achenjang and
   Berger (arXiv:1808.07550, Section 7);
-- `N*(t)` is never equal to 4 or to 6, so that 4 and 6 are unitary Zubrilina numbers.
+- `N*(t)` is never equal to 4, to 6 or to 10, so that 4, 6 and 10 are unitary Zubrilina numbers;
+  more precisely, `N*(-r) ≤ 3`, `= 5` or `≥ 7`, and `N*(-r) ≤ 9` or `≥ 11`, according to explicit
+  inequalities between local factors, with `N*(-r) = 5` on `[7/3, 12/5]` and
+  `N*(-r) ∈ {9, 11}` on `[5/2, 21/8]`.
+
+Whether there are infinitely many unitary Zubrilina numbers (Defant's Conjecture 3.1) remains open.
 
 All theorems, corollaries and propositions of the paper are formalized in Lean 4 with Mathlib.
 
@@ -19,14 +24,14 @@ All theorems, corollaries and propositions of the paper are formalized in Lean 4
 |---|---|
 | `paper/` | the paper: `main.tex`, `main.pdf` |
 | `UnitaryRanges/` | the Lean formalization; its `README.md` lists the formal statements, relates them to the statements of the paper, and says what is not formalized |
-| `numerics/` | Python programs (mpmath, sympy) for the numerical experiments, which are not rigorous; `gen_lean.py` generates the certificates checked in Lean, and `refcheck.py` checks the same certificates independently in exact integer arithmetic |
+| `numerics/` | Python programs (mpmath, sympy) for the numerical experiments, which are not rigorous; `gen_lean.py` and `gen_ten.py` generate the certificates and tables checked in Lean, and `refcheck.py` checks the certificates independently in exact integer arithmetic |
 
 ## Checking the formal proofs
 
 ```bash
 cd UnitaryRanges
 lake exe cache get   # download the precompiled Mathlib
-lake build           # about five minutes
+lake build           # about ten minutes
 lake env lean Audit.lean
 ```
 
