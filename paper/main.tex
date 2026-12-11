@@ -39,7 +39,7 @@
 \begin{document}
 
 \begin{abstract}
-Let $C_r$ be the number of connected components of the closure of the range of the divisor function $\sigma_{-r}$, and let $\Ns(t)$ be the corresponding number for the unitary divisor function $\su_t$. Achenjang and Berger conjectured that $C_r$ is monotone in $r$, and Defant conjectured that $\Ns(-r)$ is monotonically increasing in $r$ for $r>1$. We disprove both conjectures by showing that $C_r$ and $\Ns(-r)$ both take the values $251$, $253$, $252$, $251$ at $r=4.3$, $4.31$, $\frac{95}{22}$, $4.32$, respectively. We also prove that $\Ns(t)$ is never equal to $4$, to $6$ or to $10$; to our knowledge, these are the first explicit examples of unitary Zubrilina numbers in the sense of Defant. All the results have been formally verified in the Lean~4 proof assistant.
+Let $C_r$ be the number of connected components of the closure of the range of the divisor function $\sigma_{-r}$, and let $\Ns(t)$ be the corresponding number for the unitary divisor function $\su_t$. Achenjang and Berger conjectured that $C_r$ is monotone in $r$, and Defant conjectured that $\Ns(-r)$ is monotonically increasing in $r$ for $r>1$. We disprove both conjectures by showing that $C_r$ and $\Ns(-r)$ both take the values $251$, $253$, $252$, $251$ at $r=4.3$, $4.31$, $\frac{95}{22}$, $4.32$, respectively. We also prove that $\Ns(t)$ is never equal to $4$, to $6$ or to $10$; to our knowledge, these are the first explicit examples of unitary Zubrilina numbers in the sense of Defant. Finally, we study large exponents. We prove explicit lower and upper bounds for $\Ns(-r)$, among them $\Ns(-r)\ge2^{\pi(r-1)}$, and we show that the function $r\mapsto\Ns(-r)$ is lower semicontinuous on $(1,\infty)$ and has arbitrarily large upward jumps. It follows that there are infinitely many unitary Zubrilina numbers, as conjectured by Defant, if the decreases of $\Ns(-r)$ are bounded; numerical computations suggest, however, that they are not, and the conjecture remains open. All the results have been formally verified in the Lean~4 proof assistant.
 \end{abstract}
 
 \maketitle
@@ -139,6 +139,44 @@ Moreover, $5$ is not strongly mighty if $r\le\frac52$ and strongly mighty if $r\
 
 Numerically, $5$ becomes mighty at $r\approx2.308269$, $7$ becomes mighty at $r\approx2.428268$, and $5$ becomes strongly mighty at $r\approx2.613675$. At each of these three exponents two gaps open simultaneously, which is why the values $4$, $6$ and $10$ are skipped.
 
+Our third group of results concerns large exponents. Defant~\cite[Section~3]{DefantUnitary} asked for estimates of $\Ns(-r)$ as $r\to\infty$, analogous to the bounds for $C_r$ quoted above. In the following theorem $\pi(x)$ denotes the number of primes not exceeding $x$, and the products are over primes $p$.
+
+\begin{theorem}\label{thm:bounds}
+Let $r>1$ be a real number.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item Let $Q\ge0$ be an integer with $Q+1\le r$. Then
+\[\Ns(-r)\ \ge\ \prod_{p\le Q}\Bigl(1+\Bigl\lfloor\frac{\log Q}{\log p}\Bigr\rfloor\Bigr)\ \ge\ 2^{\pi(Q)} .\]
+In particular, $\Ns(-r)\ge2^{\pi(r-1)}$, and $\Ns(-r)\ge m$ for every positive integer $m$ with $r\ge2^m+1$.
+\item Let $P\ge3042$ be an integer with $4^r\le2P$, and let $P'$ be a prime larger than $P$. Then
+\[\Ns(-r)\ \le\ \prod_{p\le P}\Bigl\lceil\frac{\log P'}{\log p}\Bigr\rceil .\]
+In particular, $\Ns(-r)$ is finite.
+\end{enumerate}
+\end{theorem}
+
+The product in part~(a) is the number of divisors of the least common multiple of $1,\dots,Q$, and part~(a) is the unitary analogue of the bound $C_r\ge2^{\pi(r-1)}$ of Achenjang and Berger~\cite[Section~5]{AB}, whose proof we follow. It shows that $\Ns(-r)\to\infty$ as $r\to\infty$, so that for each $m$ the question whether $m$ is a unitary Zubrilina number only concerns a bounded set of exponents. For the ordinary divisor function, Zhu~\cite[Theorem~1.5]{Zhu} has proved a lower bound for twisted divisor functions which, for the trivial character, reads $C_r\ge2^{\pi(2r-2)-1}$ for $r\ge3$ and improves the bound of Achenjang and Berger; we have not tried to enlarge the range of $Q$ in part~(a) in this direction. Part~(b) is a quantitative form of the fact that $\cl{\su_{-r}(\N)}$ is a finite union of intervals. The bound is far from optimal, because its proof only uses the primes in intervals of the form $(q,2q]$; see Remark~\ref{rem:upper}.
+
+Part~(a) is a consequence of an exact formula (Theorem~\ref{thm:decomp}): if $r\ge Q+1$, then the value $\su_{-r}(n)$ determines the set of those unitary divisors of $n$ that do not exceed $Q$, the closure $\cl{\su_{-r}(\N)}$ splits into pairwise separated pieces, one for each such set, and the number of components is the sum of the numbers of components of the pieces. This formula also yields the following information on the way in which $\Ns(-r)$ varies with $r$.
+
+\begin{theorem}\label{thm:jumps}
+The function $r\mapsto\Ns(-r)$ has the following properties.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item It is lower semicontinuous on $(1,\infty)$: for every $r_0>1$ there is $\varepsilon>0$ such that $\Ns(-r)\ge\Ns(-r_0)$ for all real numbers $r$ with $|r-r_0|<\varepsilon$.
+\item It has arbitrarily large upward jumps: for every integer $J\ge1$ there is a real number $r_0\ge2^J+1$ such that for every $\varepsilon>0$ there is $r\in(r_0,r_0+\varepsilon)$ with $\Ns(-r)\ge\Ns(-r_0)+J$.
+\end{enumerate}
+\end{theorem}
+
+Thus the changes of $\Ns(-r)$ are not bounded: for every $J$ there are exponents at which at least $J$ components appear at once. The reason is that, for $r\ge2^J+1$, the closure contains $J$ pairwise separated pieces that are scaled copies of one another, so that a gap that opens in one of them opens in all of them. Theorem~\ref{thm:jumps} is related to Defant's conjecture on the infinitude of unitary Zubrilina numbers in the following way.
+
+\begin{corollary}\label{cor:dichotomy}
+Suppose that there is an integer $C\ge0$ such that $\Ns(-r)\le\Ns(-s)+C$ for all real numbers $1<r<s$. Then there are infinitely many unitary Zubrilina numbers. Consequently, at least one of the following two statements is true:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+\item there are infinitely many unitary Zubrilina numbers;
+\item for every integer $C\ge0$ there are real numbers $1<r<s$ with $\Ns(-r)>\Ns(-s)+C$.
+\end{enumerate}
+\end{corollary}
+
+If Conjecture~\ref{conj:defant} were true, the hypothesis of Corollary~\ref{cor:dichotomy} would hold with $C=0$, and the infinitude of unitary Zubrilina numbers would follow at once from Theorem~\ref{thm:jumps}(b), because the values strictly between $\Ns(-r_0)$ and $\Ns(-r_0)+J$ would be skipped. The corollary shows that this argument survives as long as the decreases of $\Ns(-r)$ are bounded. We emphasize that it does not prove Defant's conjecture, which remains open, and that we do not know which of the statements (i) and (ii) are true. The decreases established in Theorem~\ref{thm:main} have size one, but the numerical computations reported in Section~\ref{sec:numerics} show much larger ones for larger exponents, for instance a total decrease of $48$ between $r=6.0828$ and $r=6.099$. They suggest that (ii) is true, so that the hypothesis of the corollary is presumably not satisfied.
+
 Let us indicate why monotonicity fails. Since $\su_{-r}(n)=\prod_{p^e\,\|\,n}(1+p^{-er})$, the position of $\su_{-r}(n)$ is governed, to first order, by the sum of the numbers $q^{-r}$ over the prime powers $q$ exactly dividing $n$. For $r$ near $4.3$ the two numbers
 \[8^{-r}\qquad\text{and}\qquad 9^{-r}+11^{-r}+13^{-r}+16^{-r}\]
 are close to each other: at $r=4.31$ they are $1.2814\cdot10^{-4}$ and $1.3188\cdot10^{-4}$, and their difference $3.74\cdot10^{-6}$ is comparable to the total contribution $3.54\cdot10^{-6}$ of the terms that can still be added on the side of $8^{-r}$, namely $27^{-r}$, $49^{-r}$ and the numbers $q^{-r}$ for the primes $q>19$. Moreover, $8^{-r}$ decays more slowly than every term of the sum on the right. Consequently, as $r$ grows, the values $\su_{-r}(n)$ with $2^3\,\|\,n$ move to the right relative to the values $\su_{-r}(n)$ with $2^4\,\|\,n$, $3^2\,\|\,n$, $11\,\|\,n$ and $13\,\|\,n$. This drift closes gaps in front of clusters of values of the first kind, and opens gaps behind them. Two gaps open between $r=4.3$ and $r=4.31$, one gap closes between $r=4.31$ and $r=\frac{95}{22}$, and another one closes between $r=\frac{95}{22}$ and $r=4.32$; a detailed description is given in Section~\ref{sec:anatomy}.
@@ -153,7 +191,7 @@ Theorem~\ref{thm:main} contradicts two published conjectures, and its proof rest
 \end{center}
 together with the programs used for the numerical experiments and a list relating the formal statements to the statements of this paper. The remarks, the margins in the last two columns of Table~\ref{tab:results}, the discussion in Section~\ref{sec:anatomy} and the observations in Section~\ref{sec:numerics} are not part of the formalization.
 
-The paper is organized as follows. Section~\ref{sec:structure} contains the structure theorem. Section~\ref{sec:divisor} verifies its hypotheses for the two divisor functions, and Section~\ref{sec:primes} deals with large primes. Section~\ref{sec:count} describes the certified count of components and proves Theorem~\ref{thm:main}. Section~\ref{sec:anatomy} describes the gaps that open and close. Section~\ref{sec:four} proves Theorem~\ref{thm:five}, Section~\ref{sec:ten} proves Theorems~\ref{thm:ten} and~\ref{thm:four}, and Section~\ref{sec:numerics} reports numerical observations and poses some questions.
+The paper is organized as follows. Section~\ref{sec:structure} contains the structure theorem. Section~\ref{sec:divisor} verifies its hypotheses for the two divisor functions, and Section~\ref{sec:primes} deals with large primes. Section~\ref{sec:count} describes the certified count of components and proves Theorem~\ref{thm:main}. Section~\ref{sec:anatomy} describes the gaps that open and close. Section~\ref{sec:four} proves Theorem~\ref{thm:five}, and Section~\ref{sec:ten} proves Theorems~\ref{thm:ten} and~\ref{thm:four}. Section~\ref{sec:large} deals with large exponents and proves Theorems~\ref{thm:bounds} and~\ref{thm:jumps} and Corollary~\ref{cor:dichotomy}; it uses the structure theorem only for the upper bound, and can be read independently of Sections~\ref{sec:count}--\ref{sec:ten}. Section~\ref{sec:numerics} reports numerical observations and poses some questions.
 
 \section{A structure theorem}\label{sec:structure}
 
@@ -282,7 +320,7 @@ so $\prod_{X<k\le N}k^4/(k^4-1)\le(1+X^{-3})/(1+N^{-3})\le1+X^{-3}$. The second 
 \end{proof}
 
 \begin{remark}\label{rem:finite}
-The hypotheses of Theorem~\ref{thm:structure} can be satisfied for every $r>1$. Indeed, the number of primes in $(q,2q]$ tends to infinity with $q$, so there is $P$ such that~\eqref{eq:dense} holds for all primes $q>P$, with $q_1,\dots,q_k$ the primes in $(q,2q]$; and since $T_P>1$ while $w_A/w_{A+1}\to1$ and $g_{A+1}/g_A\to1$ as $A\to\infty$, the conditions~\eqref{eq:umerge} and~\eqref{eq:omerge} hold for suitable cutoffs $A$. Thus Theorem~\ref{thm:structure} shows that $\cl{\su_{-r}(\N)}$ is a finite union of closed intervals for every $r>1$, which is the analogue for unitary divisor functions of Sanna's theorem~\cite{Sanna}; for $\sigma_{-r}$ the resulting description is a variant of Sanna's algorithm. In this paper we only use the cases $P=19$ and $4\le r\le\frac{108}{25}$ (in Section~\ref{sec:count}) and, for $\su_{-r}$, the cases $P\in\{3,5\}$ and $1<r\le\frac{49}{20}$ (in Section~\ref{sec:four}) and the case $P=7$ and $1<r\le\frac{21}8$ (in Section~\ref{sec:ten}).
+The hypotheses of Theorem~\ref{thm:structure} can be satisfied for every $r>1$. Indeed, the number of primes in $(q,2q]$ tends to infinity with $q$, so there is $P$ such that~\eqref{eq:dense} holds for all primes $q>P$, with $q_1,\dots,q_k$ the primes in $(q,2q]$; and since $T_P>1$ while $w_A/w_{A+1}\to1$ and $g_{A+1}/g_A\to1$ as $A\to\infty$, the conditions~\eqref{eq:umerge} and~\eqref{eq:omerge} hold for suitable cutoffs $A$. Thus Theorem~\ref{thm:structure} shows that $\cl{\su_{-r}(\N)}$ is a finite union of closed intervals for every $r>1$, which is the analogue for unitary divisor functions of Sanna's theorem~\cite{Sanna}; for $\sigma_{-r}$ the resulting description is a variant of Sanna's algorithm. An explicit bound for the number of intervals in the unitary case is given in Theorem~\ref{thm:bounds}(b). Apart from that theorem, we only use the cases $P=19$ and $4\le r\le\frac{108}{25}$ (in Section~\ref{sec:count}) and, for $\su_{-r}$, the cases $P\in\{3,5\}$ and $1<r\le\frac{49}{20}$ (in Section~\ref{sec:four}) and the case $P=7$ and $1<r\le\frac{21}8$ (in Section~\ref{sec:ten}).
 \end{remark}
 
 \section{Primes in \texorpdfstring{$(n,2n]$}{(n,2n]} and large primes}\label{sec:primes}
@@ -772,6 +810,148 @@ Let $t\in\R$. If $t<-1$, then Theorem~\ref{thm:five}, applied with $r=-t$, shows
 Numerically, the two inequalities in~\eqref{eq:k7k4} hold exactly when $r>2.477030$ and when $r>2.479220$, respectively, and $5$ is strongly mighty exactly when $r>2.613675$. These are the exponents of the fifth, the sixth and the seventh transition of $\Ns(-r)$ (see Table~\ref{tab:transitions}): the gap $H_{42}$ opens first, then the gap $H_{84}$, and finally the gaps $H_{10}$ and $H_{20}$, which open simultaneously because both are governed by the inequality~\eqref{eq:strong}. Thus the value $10$ is skipped for the same reason as the values $4$ and $6$, although no prime becomes mighty at this exponent. The exponent $\frac{21}8$ in Proposition~\ref{prop:atmost9} cannot be replaced by a much larger one: numerically, the last inequality in~\eqref{eq:fiveineq} fails for $r>2.632423$, where a gap opens between the intervals $I_{140}$ and $I_3$ and a twelfth component appears.
 \end{remark}
 
+\section{Large exponents}\label{sec:large}
+
+In this section we prove Theorems~\ref{thm:bounds} and~\ref{thm:jumps} and Corollary~\ref{cor:dichotomy}. For a set $X\subseteq\R$ we denote by $\nu(X)\in\{0,1,2,\dots\}\cup\{\infty\}$ the number of connected components of $X$; thus $\nu(\emptyset)=0$ and $\Ns(t)=\nu(\cl{\su_t(\N)})$. For $n\in\N$ let $U(n)$ be the set of unitary divisors of $n$, so that $\su_{-r}(n)=\sum_{d\in U(n)}d^{-r}$, and for an integer $Q\ge0$ let
+\[U_Q(n)=\{d\in U(n):d\le Q\}.\]
+We recall that $U(ab)=\{d_1d_2:d_1\in U(a),\ d_2\in U(b)\}$ for coprime $a,b\in\N$, and that $U(p^e)=\{1,p^e\}$ for every prime $p$ and every $e\ge0$.
+
+The proof of Theorem~\ref{thm:bounds}(a) is modeled on the proof of the bound $C_r\ge2^{\pi(r-1)}$ by Achenjang and Berger~\cite[Section~5]{AB}, which rests on the estimate of the following lemma. We formulate the outcome as an exact formula for the number of components (Theorem~\ref{thm:decomp}), because this formula is also the basis of the proof of Theorem~\ref{thm:jumps}.
+
+\begin{lemma}\label{lem:tailsum}
+Let $r>1$, let $q\ge0$ be an integer, and put
+\[\tau_q=(q+1)^{-r}+\frac{(q+1)^{1-r}}{r-1}.\]
+Then $\sum_{m\in F}m^{-r}\le\tau_q$ for every finite set $F$ of integers larger than $q$. If $q\ge1$ and $q+1\le r$, then $\tau_q<q^{-r}$.
+\end{lemma}
+\begin{proof}
+For $m\ge q+2$ we have $m^{-r}\le\int_{m-1}^{m}x^{-r}\,dx$, so the sum is at most $(q+1)^{-r}+\int_{q+1}^\infty x^{-r}\,dx=\tau_q$. Let $q\ge1$ and $q+1\le r$. Then $r(r-1)\ge q(q+1)$, and Bernoulli's inequality gives
+\[\Bigl(1+\frac1q\Bigr)^{r}>1+\frac rq\ge1+\frac{q+1}{r-1}.\]
+Multiplying by $(q+1)^{-r}$ we obtain $q^{-r}>\tau_q$.
+\end{proof}
+
+\begin{lemma}\label{lem:sep}
+Let $r>1$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item Let $n,n'\in\N$, and let $q\in U(n')\setminus U(n)$ be such that every element of $U(n)\setminus U(n')$ is larger than $q$. Then $\su_{-r}(n')\ge\su_{-r}(n)+q^{-r}-\tau_q$.
+\item Let $Q\ge0$ be an integer with $Q+1\le r$. There is $\delta>0$ such that for any two different subsets $a$ and $b$ of $\{1,\dots,Q\}$ one of the following holds: either $\su_{-r}(n')\ge\su_{-r}(n)+\delta$ for all $n,n'\in\N$ with $U_Q(n)=a$ and $U_Q(n')=b$, or $\su_{-r}(n)\ge\su_{-r}(n')+\delta$ for all such $n$ and $n'$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By Lemma~\ref{lem:tailsum},
+\[\su_{-r}(n')-\su_{-r}(n)=\sum_{e\in U(n')\setminus U(n)}e^{-r}-\sum_{e\in U(n)\setminus U(n')}e^{-r}\ \ge\ q^{-r}-\tau_q .\]
+
+(b) We may assume $Q\ge1$. By Lemma~\ref{lem:tailsum} the number $\delta=\min\{q^{-r}-\tau_q:1\le q\le Q\}$ is positive. Let $a\ne b$, and let $d$ be the smallest element of the symmetric difference of $a$ and $b$; by symmetry we may assume that $d\in b$. Let $U_Q(n)=a$ and $U_Q(n')=b$. Then $d\in U(n')\setminus U(n)$, and every element of $U(n)\setminus U(n')$ either exceeds $Q$ or belongs to $a\setminus b$; in both cases it is larger than $d$. By (a), $\su_{-r}(n')\ge\su_{-r}(n)+d^{-r}-\tau_d\ge\su_{-r}(n)+\delta$.
+\end{proof}
+
+\begin{lemma}\label{lem:union}
+Let $K_1,\dots,K_m$ be subsets of $\R$ and let $\delta>0$. Suppose that for all $i\ne j$ either $x+\delta\le y$ for all $x\in K_i$ and $y\in K_j$, or $y+\delta\le x$ for all $x\in K_i$ and $y\in K_j$. Then $\nu(K_1\cup\dots\cup K_m)=\nu(K_1)+\dots+\nu(K_m)$.
+\end{lemma}
+\begin{proof}
+Let $K=K_1\cup\dots\cup K_m$. Two points of $K$ whose distance is less than $\delta$ belong to the same set $K_i$. Hence each $K_i$ is open in $K$, and it is also closed in $K$, because its complement in $K$ is the union of the other sets $K_j$. Therefore every connected subset of $K$ is contained in one of the sets $K_i$, and the connected components of $K$ are the connected components of the sets $K_i$.
+\end{proof}
+
+\begin{theorem}\label{thm:decomp}
+Let $Q\ge0$ be an integer, let $r>1$ be a real number with $r\ge Q+1$, and let $C\subseteq\N$. For $a\subseteq\{1,\dots,Q\}$ let $C_a=\{n\in C:U_Q(n)=a\}$. Then
+\[\nu\bigl(\cl{\su_{-r}(C)}\bigr)=\sum_{a\subseteq\{1,\dots,Q\}}\nu\bigl(\cl{\su_{-r}(C_a)}\bigr).\]
+In particular, $\Ns(-r)=\sum_{a}\nu\bigl(\cl{\su_{-r}(\N_a)}\bigr)$, where $\N_a=\{n\in\N:U_Q(n)=a\}$.
+\end{theorem}
+\begin{proof}
+Since $C$ is the union of the finitely many sets $C_a$, we have $\cl{\su_{-r}(C)}=\bigcup_a\cl{\su_{-r}(C_a)}$. An inequality $x+\delta\le y$ that holds for all $x\in A$ and all $y\in B$ also holds for all $x\in\cl A$ and all $y\in\cl B$. Hence, by Lemma~\ref{lem:sep}(b), the sets $K_a=\cl{\su_{-r}(C_a)}$ satisfy the hypothesis of Lemma~\ref{lem:union}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounds}\textup{(a)}]
+Let $L$ be the least common multiple of $1,\dots,Q$. A prime power $p^e$ divides $L$ if and only if $p^e\le Q$. Hence the exponent of $p$ in $L$ is $\lfloor\log Q/\log p\rfloor$ for every prime $p\le Q$, and the number of divisors of $L$ is the product $D$ in the statement; clearly $D\ge2^{\pi(Q)}$. Let $n$ be a divisor of $L$, and let $p^e$ with $e\ge1$ be the exact power of a prime $p$ dividing $n$. Then $p^e$ is a unitary divisor of $n$, and $p^e\le Q$ because $p^e$ divides $L$. Conversely, if $p^e\in U(n)$ and $e\ge1$, then $p^e$ is the exact power of $p$ dividing $n$. Hence $n$ is determined by the set $U_Q(n)$, so that the sets $U_Q(n)$, where $n$ runs over the divisors of $L$, are pairwise different. Thus at least $D$ of the sets $\N_a$ of Theorem~\ref{thm:decomp} are nonempty, each of them contributes at least $1$ to the sum, and $\Ns(-r)\ge D$.
+
+Taking $Q=\lfloor r-1\rfloor$ we obtain $\Ns(-r)\ge2^{\pi(r-1)}$. If $r\ge2^m+1$, we take $Q=2^m$; the factor of the product that belongs to the prime $2$ is then $1+m$.
+\end{proof}
+
+Theorem~\ref{thm:bounds}(a) gives, for every $m$, an explicit bound for the exponents that have to be examined in order to decide whether $m$ is a unitary Zubrilina number: if $Q$ is such that the least common multiple of $1,\dots,Q$ has more than $m$ divisors, then $\Ns(-r)>m$ for all $r\ge Q+1$.
+
+We turn to the dependence on $r$. The next lemma shows that the number of components of the closure of the range of a real function is lower semicontinuous with respect to uniform perturbations of the function.
+
+\begin{lemma}\label{lem:perturb}
+Let $C$ be a set, let $F\colon C\to\R$ be a function, and let $k\ge0$ be an integer with $k\le\nu(\cl{F(C)})$. Then there is $\eta>0$ such that $\nu(\cl{G(C)})\ge k$ for every function $G\colon C\to\R$ with $|G(m)-F(m)|\le\eta$ for all $m\in C$.
+\end{lemma}
+\begin{proof}
+We may assume $k\ge1$. Choose points $x_1<\dots<x_k$ in $k$ different components of $\cl{F(C)}$. For $1\le i<k$ the interval $[x_i,x_{i+1}]$ is not contained in $\cl{F(C)}$, so there is $y_i\in(x_i,x_{i+1})$ with $y_i\notin\cl{F(C)}$. Choose $\eta>0$ so small that, for every $i<k$, the interval $[y_i-3\eta,y_i+3\eta]$ is contained in $(x_i,x_{i+1})$ and disjoint from $F(C)$, and choose $m_1,\dots,m_k\in C$ with $|F(m_i)-x_i|\le\eta$. Let $G$ be as in the statement. Then no value of $G$ lies in any of the intervals $(y_i-2\eta,y_i+2\eta)$, so that $y_i\notin\cl{G(C)}$, and $G(m_1)<y_1<G(m_2)<\dots<y_{k-1}<G(m_k)$, because $|G(m_i)-x_i|\le2\eta$. Hence the points $G(m_1),\dots,G(m_k)$ lie in $k$ different components of $\cl{G(C)}$.
+\end{proof}
+
+\begin{lemma}\label{lem:zeta}
+Let $1<r\le r'$. Then $|\su_{-r}(m)-\su_{-r'}(m)|\le\zeta(r)-\zeta(r')$ for every $m\in\N$.
+\end{lemma}
+\begin{proof}
+We have $\su_{-r}(m)-\su_{-r'}(m)=\sum_{d\in U(m)}(d^{-r}-d^{-r'})$. The numbers $d^{-r}-d^{-r'}$, $d\in\N$, are nonnegative, and their sum over all $d\in\N$ is $\zeta(r)-\zeta(r')$.
+\end{proof}
+
+\begin{proposition}\label{prop:lsc}
+Let $C\subseteq\N$, let $r_0>1$, and let $k\ge0$ be an integer with $k\le\nu(\cl{\su_{-r_0}(C)})$. Then there is $\varepsilon>0$ such that $\nu(\cl{\su_{-r}(C)})\ge k$ for all real numbers $r$ with $|r-r_0|<\varepsilon$.
+\end{proposition}
+\begin{proof}
+Let $\eta$ be as in Lemma~\ref{lem:perturb}, applied to the restriction of $\su_{-r_0}$ to $C$. Since $\zeta$ is continuous on $(1,\infty)$, there is $\varepsilon\in(0,r_0-1)$ such that $|\zeta(r)-\zeta(r_0)|\le\eta$ whenever $|r-r_0|<\varepsilon$. For these $r$, Lemma~\ref{lem:zeta} gives $|\su_{-r}(m)-\su_{-r_0}(m)|\le\eta$ for all $m\in\N$, and Lemma~\ref{lem:perturb} applies to $G=\su_{-r}$.
+\end{proof}
+
+For the upper bound of Theorem~\ref{thm:bounds}(b) we need one more estimate of Chebyshev type.
+
+\begin{proposition}\label{prop:sqrtprimes}
+For every integer $n\ge3042$ the interval $(n,2n]$ contains more than $\sqrt{2n}$ primes.
+\end{proposition}
+\begin{proof}
+We argue as in the proof of Proposition~\ref{prop:twenty}. If $(n,2n]$ contained at most $\sqrt{2n}$ primes, we would have $4^n<n\,(2n)^{2\sqrt{2n}}\,4^{2n/3}$. But the function $F(x)=\log x+2\sqrt{2x}\,\log(2x)-\frac x3\log4$ is concave on $(\frac12,\infty)$, $F(18)>0$, and $F(3042)<0$ because $\sqrt{2\cdot3042}=78$ and $3042\cdot6084^{156}<2^{2028}$. Hence $F(x)<0$ for all $x\ge3042$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounds}\textup{(b)}]
+We apply the structure theorem to $f=\su_{-r}$ and to the given $P$. Let $q>P$ be prime and let $q_1<\dots<q_k$ be the primes in $(q,2q]$. Then $k>\sqrt{2q}$ by Proposition~\ref{prop:sqrtprimes}, and $\sqrt{2q}\ge2^r$ because $2q>2P\ge4^r$. Hence
+\[\sum_{i=1}^kq_i^{-r}\ \ge\ k\,(2q)^{-r}\ >\ \sqrt{2q}\;2^{-r}\,q^{-r}\ \ge\ q^{-r},\]
+and condition (B) holds for $q$ by Lemma~\ref{lem:large}. Now let $p\le P$ be prime and let $A=\lceil\log P'/\log p\rceil$, so that $A\ge1$ and $p^A\ge P'$. In the notation of Lemma~\ref{lem:uopts} we have $w_A/w_{A+1}\le w_A=1+p^{-Ar}\le1+P'^{-r}\le T_P$, because $P'$ is $P$-rough. Thus~\eqref{eq:umerge} holds, and Lemma~\ref{lem:uopts} provides a set of $A$ options that is valid for $p$. By Theorem~\ref{thm:structure}, $\cl{\su_{-r}(\N)}$ is a union of at most $\prod_{p\le P}\lceil\log P'/\log p\rceil$ closed intervals, and a union of $N$ intervals has at most $N$ connected components. Finally, for every $r>1$ there are an integer $P$ and a prime $P'$ as in the statement, so that $\Ns(-r)$ is finite.
+\end{proof}
+
+\begin{remark}\label{rem:upper}
+The bound of Theorem~\ref{thm:bounds}(b) is of the form $\exp(O(4^r/r))$. As in Zubrilina's work on $C_r$, results on primes in short intervals lead to much better bounds. By a theorem of Heath-Brown and Iwaniec~\cite{HBI}, which is the result used in~\cite{Zubrilina}, for every fixed $\theta>\frac{11}{20}$ the interval $(x,x+x^\theta]$ contains at least a constant multiple of $x^\theta/\log x$ primes, for all sufficiently large $x$. Fix such a $\theta<1$, let $r$ be large, and let $q>r^{1/(1-\theta)}$ be prime. Then $q/r>q^\theta$, so the interval $(q,q+q/r]$ contains at least three primes $q_i$, and each of them satisfies $q_i^{-r}\ge(1+\frac1r)^{-r}q^{-r}>q^{-r}/3$. Thus~\eqref{eq:dense} holds for every prime $q>r^{1/(1-\theta)}$, and the proof of Theorem~\ref{thm:bounds}(b) goes through with $P=\lceil r^{1/(1-\theta)}\rceil$ and with a prime $P'\in(P,2P]$. All but $O(\sqrt P)$ of the factors of the product are then equal to $2$, and we obtain $\log\Ns(-r)=O(P/\log P)$, that is, $\log\Ns(-r)=O(r^{20/9+\epsilon})$ for every $\epsilon>0$; compare the exponent $\frac{20}9$ in the bound for $C_r$ quoted in the introduction. We have not formalized this argument. Together with Theorem~\ref{thm:bounds}(a) it shows that, for large $r$, the number $\log\Ns(-r)$ lies between a constant multiple of $r/\log r$ and $r^{20/9+\epsilon}$.
+\end{remark}
+
+It remains to prove Theorem~\ref{thm:jumps} and Corollary~\ref{cor:dichotomy}. The jumps come from the following consequence of Theorem~\ref{thm:decomp}.
+
+\begin{lemma}\label{lem:classes}
+Let $J\ge1$ be an integer, let $Q=2^J$, and let $R$ be the set of all odd $m\in\N$ with $U_Q(m)=\{1\}$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item For $1\le j\le J$ we have $\{n\in\N:U_Q(n)=\{1,2^j\}\}=\{2^jm:m\in R\}$, and
+\[\nu\bigl(\cl{\su_{-r}(\{2^jm:m\in R\})}\bigr)=\nu\bigl(\cl{\su_{-r}(R)}\bigr)\]
+for every real number $r$.
+\item Let $\mathcal A$ be the set of those subsets of $\{1,\dots,Q\}$ that are not of the form $\{1,2^j\}$ with $1\le j\le J$. For every real number $r\ge Q+1$,
+\begin{equation}\label{eq:Jg}
+\Ns(-r)=J\cdot\nu\bigl(\cl{\su_{-r}(R)}\bigr)+\sum_{a\in\mathcal A}\nu\bigl(\cl{\su_{-r}(\N_a)}\bigr).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $n\in\N$ with $U_Q(n)=\{1,2^j\}$. Then $2^j$ is a unitary divisor of $n$, so $n=2^jm$ with $m$ odd, and $U(n)=\{d,\,2^jd:d\in U(m)\}$. Hence $U_Q(m)\subseteq U_Q(n)=\{1,2^j\}$, and $2^j\notin U(m)$ because $m$ is odd; thus $U_Q(m)=\{1\}$ and $m\in R$. Conversely, let $m\in R$ and $n=2^jm$. Again $U(n)=\{d,\,2^jd:d\in U(m)\}$. If $d\in U(m)$ and one of the numbers $d$ and $2^jd$ is at most $Q$, then $d\le Q$ and therefore $d=1$; since $2^j\le Q$, this shows that $U_Q(n)=\{1,2^j\}$. Finally, $\su_{-r}(2^jm)=(1+2^{-jr})\,\su_{-r}(m)$ for odd $m$, so that $\cl{\su_{-r}(\{2^jm:m\in R\})}$ is the image of $\cl{\su_{-r}(R)}$ under the homeomorphism $x\mapsto(1+2^{-jr})\,x$ of $\R$, and the two sets have the same number of components.
+
+(b) This follows from Theorem~\ref{thm:decomp} with $C=\N$ and from (a), because the $J$ sets $\{1,2^j\}$ with $1\le j\le J$ are pairwise different.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:jumps}]
+(a) By Theorem~\ref{thm:bounds}(b) the number $k=\Ns(-r_0)$ is finite, and the assertion is Proposition~\ref{prop:lsc} with $C=\N$.
+
+(b) Let $Q=2^J$, and let $R$ and $\mathcal A$ be as in Lemma~\ref{lem:classes}. For $r>1$ put
+\[g(r)=\nu\bigl(\cl{\su_{-r}(R)}\bigr)\qquad\text{and}\qquad h_a(r)=\nu\bigl(\cl{\su_{-r}(\N_a)}\bigr)\quad(a\in\mathcal A),\]
+so that $\Ns(-r)=J\,g(r)+\sum_{a\in\mathcal A}h_a(r)$ for $r\ge Q+1$ by~\eqref{eq:Jg}. In particular, $g(r)$ and the numbers $h_a(r)$ are finite for $r\ge Q+1$, by Theorem~\ref{thm:bounds}(b).
+
+We claim that $g$ is unbounded on $[Q+1,\infty)$. Let $k\ge1$ and let $p$ be a prime with $p\ge Q+2$. Since $U(p^i)=\{1,p^i\}$, the numbers $p^i$ with $0\le i<k$ belong to $R$, and the sets $U_{p^k}(p^i)=\{1,p^i\}$ are pairwise different. By Theorem~\ref{thm:decomp}, applied with $C=R$ and with $p^k$ in place of $Q$, we get $g(r)\ge k$ for all $r\ge p^k+1$.
+
+Let $v=g(Q+1)$, choose $r_2>Q+1$ with $g(r_2)\ge v+1$, and let
+\[S=\{s\in[Q+1,r_2]:g(s)\ge v+1\},\qquad r_0=\inf S .\]
+Then $Q+1\le r_0\le r_2$. We have $g(r_0)\le v$. This is clear if $r_0=Q+1$. If $r_0>Q+1$ and $g(r_0)\ge v+1$, then Proposition~\ref{prop:lsc}, applied with $C=R$, would show that $g(s)\ge v+1$ for all $s$ in a neighbourhood of $r_0$, so that $S$ would contain numbers smaller than $r_0$. Consequently $r_0\notin S$, and $S$ contains numbers $s>r_0$ that are arbitrarily close to $r_0$; for these we have $g(s)\ge v+1\ge g(r_0)+1$. On the other hand, by Proposition~\ref{prop:lsc}, applied to the finitely many sets $\N_a$ with $a\in\mathcal A$, there is $\varepsilon_0>0$ such that $h_a(s)\ge h_a(r_0)$ for all $a\in\mathcal A$ and all $s$ with $|s-r_0|<\varepsilon_0$. For every $s\in S$ with $r_0<s<r_0+\varepsilon_0$ we obtain
+\[\Ns(-s)=J\,g(s)+\sum_{a\in\mathcal A}h_a(s)\ \ge\ J\,(g(r_0)+1)+\sum_{a\in\mathcal A}h_a(r_0)=\Ns(-r_0)+J .\qedhere\]
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:dichotomy}]
+Let $C$ be as in the statement and let $M\in\N$. We apply Theorem~\ref{thm:jumps}(b) with $J=2C+2+M$ and put $N_0=\Ns(-r_0)$; this number is finite, and $N_0\ge J$ by Theorem~\ref{thm:bounds}(a). We claim that $m=N_0+C+1$ is a unitary Zubrilina number; since $m\ge M$ and $M$ is arbitrary, this proves the first assertion. Let $t$ be a real number. If $t\ge-1$, then $\Ns(t)\in\{1,\infty\}$, as we saw in the proof of Theorem~\ref{thm:four}, so that $\Ns(t)\ne m$. Let $t=-r$ with $r>1$. If $r<r_0$, then $\Ns(-r)\le N_0+C<m$ by the hypothesis, and if $r=r_0$, then $\Ns(-r)=N_0<m$. If $r>r_0$, we choose $s\in(r_0,r)$ with $\Ns(-s)\ge N_0+J$, and the hypothesis gives $\Ns(-r)\ge\Ns(-s)-C\ge N_0+J-C>m$. The second assertion follows from the first one, because (ii) is the negation of its hypothesis.
+\end{proof}
+
+\begin{remark}\label{rem:ordinary}
+The arguments of this section apply, with the set of all divisors of $n$ in place of $U(n)$, to the ordinary divisor function $\sigma_{-r}$; we have not formalized this. Lemma~\ref{lem:sep} and Theorem~\ref{thm:decomp} carry over without change. The resulting lower bound for $C_r$ is the number of divisors of the least common multiple of $1,\dots,Q$ when $r\ge Q+1$, which contains the bound $C_r\ge2^{\pi(r-1)}$ of Achenjang and Berger; as we said, their proof is the model for ours. Lemma~\ref{lem:zeta} and Proposition~\ref{prop:lsc} carry over as well, and $C_r$ is finite by Sanna's theorem, so that $r\mapsto C_r$ is lower semicontinuous on $(1,\infty)$. In the proof of Theorem~\ref{thm:jumps}(b) one uses the $J$ classes of the integers $n$ whose divisors not exceeding $Q=2^J$ are exactly $1,2,\dots,2^j$, where $0\le j<J$; they consist of the numbers $2^jm$, where $m$ runs over the integers all of whose prime factors exceed $Q$. Hence $C_r$ also has arbitrarily large upward jumps, and the analogue of Corollary~\ref{cor:dichotomy} holds for the values that $C_r$ does not take.
+\end{remark}
+
 \section{Numerical observations and questions}\label{sec:numerics}
 
 The observations of this section are numerical and are not claimed as theorems, and nothing in this section is part of the formalization. We implemented the description of Theorem~\ref{thm:structure} in floating-point arithmetic (double precision), with $P$ and the cutoffs chosen automatically, and located by bisection the values of $r$ at which the number of components changes. Events that are simultaneous, or nearly so, cannot be separated reliably in this way.
@@ -782,7 +962,7 @@ For $1<r\le4.6$ we found that $\Ns(-r)$ takes, in this order, the values
 56,59,61,62,63,69,75,76,81,84,89,91,92,98,103,\dots,250,251,252,253,\\
 252,251,252,254,256,\dots,537,538 .
 \end{multline*}
-The first eight transitions are listed in Table~\ref{tab:transitions}; the first of them takes place at Defant's constant $\eta^*$. Jumps by more than one occur because a single inequality between local factors can create gaps in several components at the same time. For example, the first four transitions take place at the roots of the equations
+The first eight transitions are listed in Table~\ref{tab:transitions}; the first of them takes place at Defant's constant $\eta^*$. Jumps by more than one occur because a single inequality between local factors can create gaps in several components at the same time; by Theorem~\ref{thm:jumps}(b), there are arbitrarily large jumps. For example, the first four transitions take place at the roots of the equations
 \[1+p^{-r}=(1+p^{-2r})\prod_{q>p}(1+q^{-r}),\qquad p=3,\ 2,\ 5,\ 7,\]
 in this order; for $p=3$ this is the equation defining $\eta^*$ in~\cite{DefantUnitary}. The product on the right is the number $T_p$ of Section~\ref{sec:four}. For $p=5$ a gap opens between $\su_{-r}(5^2m)\,T_5$ and $\su_{-r}(5m)$ for $m=6$ and for $m=12$ simultaneously, and for $p=7$ a gap opens between $\su_{-r}(7^2m)\,T_7$ and $\su_{-r}(7m)$ for $m=30$ and for $m=60$; these are the gaps $G_4$, $G_1$, $G_6$ and $G_5$ of Section~\ref{sec:four}. The next four transitions take place at the roots of the equations
 \begin{gather*}
@@ -809,9 +989,11 @@ For the ordinary divisor function the sequence of values of $C_r$ begins
 \[1,2,3,5,7,9,10,12,13,14,15,16,17,18,19,20,22,24,30,\dots,\]
 with the first transition at $r\approx1.887791$, in agreement with~\cite{DefantDensity} and with the fact that $C_r\notin\{4,6\}$ \cite{AB,Zubrilina}. From $12$ on, the two sequences are almost identical (for instance, both contain $251,252,253,252,251,252,254$), although the transitions take place at slightly different values of $r$. The only decreases of $C_r$ for $r\le4.6$ are those from $253$ to $252$ and from $252$ to $251$, at $r\approx4.317058$ and $r\approx4.318949$.
 
-By Theorem~\ref{thm:four}, the numbers $4$, $6$ and $10$ are unitary Zubrilina numbers. For $r\le4.6$ the function $\Ns(-r)$ also skips the values $21$, $23$ and many larger ones (for instance $25,\dots,29$), and we expect that all of these are unitary Zubrilina numbers as well. Since $\Ns(-r)$ is not monotone, proving that $m$ is a unitary Zubrilina number requires, besides a rigorous analysis for small $r$, a proof that $\Ns(-r)>m$ for all large $r$. For $m=4$, $m=6$ and $m=10$ this is provided by Propositions~\ref{prop:atleast5}, \ref{prop:atleast7} and~\ref{prop:atleast11}; in general, a unitary analogue of the bound $C_r\ge2^{\pi(r-1)}$ of~\cite{AB} would suffice.
+By Theorem~\ref{thm:four}, the numbers $4$, $6$ and $10$ are unitary Zubrilina numbers. For $r\le4.6$ the function $\Ns(-r)$ also skips the values $21$, $23$ and many larger ones (for instance $25,\dots,29$), and we expect that all of these are unitary Zubrilina numbers as well. Since $\Ns(-r)$ is not monotone, proving that $m$ is a unitary Zubrilina number requires, besides a rigorous analysis for small $r$, a proof that $\Ns(-r)>m$ for all large $r$. For $m=4$, $m=6$ and $m=10$ this is provided by Propositions~\ref{prop:atleast5}, \ref{prop:atleast7} and~\ref{prop:atleast11}; in general it is provided by Theorem~\ref{thm:bounds}(a).
 
-The skipped values soon outnumber the others. In our computations $\Ns(-r)$ changes $150$ times for $1<r\le4.6$ and takes $148$ different values, the largest of which is $538$; of the $150$ changes, $104$ are increases by more than one, by up to $8$, and only $41$ of the integers from $1$ to $103$ occur as values. This supports Defant's conjecture that there are infinitely many unitary Zubrilina numbers~\cite[Conjecture~3.1]{DefantUnitary}, which remains open. We note that the conjecture can be reduced to a comparison of two quantities. For $R>1$ let $E(R)$ be the number of points of $(1,R]$ at which the function $r\mapsto\Ns(-r)$ is not locally constant, and let $L(R)=\inf_{r>R}\Ns(-r)$. If $E(R)$ is finite, then $\Ns(-r)$ is constant on each of the at most $E(R)+1$ intervals into which these points divide $(1,R]$, so that it takes at most $2E(R)+1$ values for $r\in(1,R]$. Every value of $\Ns$ below $L(R)$ is one of them, because $\Ns(t)\in\{1,\infty\}$ for $t\ge-1$ and $\Ns(-r)=1$ for $1<r\le\eta^*$~\cite{DefantUnitary}. Hence at least $L(R)-2E(R)-2$ of the integers $1,\dots,L(R)-1$ are unitary Zubrilina numbers, and Defant's conjecture would follow if $L(R)-2E(R)$ were unbounded. In our computations $E(4.6)=150$ and $\Ns(-4.6)=538$, but we do not know how to bound $E(R)$ from above, and the only lower bounds for $L(R)$ that we can prove are those of Propositions~\ref{prop:atleast5}, \ref{prop:atleast7} and~\ref{prop:atleast11}. The method of Sections~\ref{sec:four} and~\ref{sec:ten} follows $\Ns(-r)$ from one transition to the next, with a description of the closure by four, twelve and twenty-four intervals, and it handles one skipped value at a time.
+The skipped values soon outnumber the others. In our computations $\Ns(-r)$ changes $150$ times for $1<r\le4.6$ and takes $148$ different values, the largest of which is $538$; of the $150$ changes, $104$ are increases by more than one, by up to $8$, and only $41$ of the integers from $1$ to $103$ occur as values. This supports Defant's conjecture that there are infinitely many unitary Zubrilina numbers~\cite[Conjecture~3.1]{DefantUnitary}, which remains open. We note that the conjecture can be reduced to a comparison of two quantities. For $R>1$ let $E(R)$ be the number of points of $(1,R]$ at which the function $r\mapsto\Ns(-r)$ is not locally constant, and let $L(R)=\inf_{r>R}\Ns(-r)$. If $E(R)$ is finite, then $\Ns(-r)$ is constant on each of the at most $E(R)+1$ intervals into which these points divide $(1,R]$, so that it takes at most $2E(R)+1$ values for $r\in(1,R]$. Every value of $\Ns$ below $L(R)$ is one of them, because $\Ns(t)\in\{1,\infty\}$ for $t\ge-1$ and $\Ns(-r)=1$ for $1<r\le\eta^*$~\cite{DefantUnitary}. Hence at least $L(R)-2E(R)-2$ of the integers $1,\dots,L(R)-1$ are unitary Zubrilina numbers, and Defant's conjecture would follow if $L(R)-2E(R)$ were unbounded. In our computations $E(4.6)=150$ and $\Ns(-4.6)=538$, but we do not know how to bound $E(R)$ from above (we do not even know whether $E(R)$ is finite), and the lower bound $L(R)\ge2^{\pi(R-1)}$ provided by Theorem~\ref{thm:bounds}(a) is much smaller than the values of $\Ns$ found numerically. The method of Sections~\ref{sec:four} and~\ref{sec:ten} follows $\Ns(-r)$ from one transition to the next, with a description of the closure by four, twelve and twenty-four intervals, and it handles one skipped value at a time.
+
+For larger exponents the decreases become more frequent and much larger. We scanned the interval $4.6<r\le7.6$ in double precision, with step $5\cdot10^{-4}$ for $r\le4.7$ and step $2\cdot10^{-4}$ for $r>4.7$; the values of $\Ns(-r)$ at the exponents named in this paragraph, and the individual steps for $r<6.2$, were then recomputed with $80$ significant digits. Between $r=4.6$ and $r=4.7$ there are three more decreases by one, at $r\approx4.648864$, $r\approx4.674874$ and $r\approx4.692229$. The next decreases found by the scan are larger: $\Ns(-r)$ falls from $3024$ to $3008$ between $r=5.7556$ and $r=5.7564$, in eight steps of size two; it falls from $3040$ to $3016$ between $r=5.7858$ and $r=5.7868$, from $5632$ to $5608$ between $r=6.0828$ and $r=6.0836$, and from $5608$ to $5584$ between $r=6.0984$ and $r=6.0990$, each time in twelve steps of size two. Since $\Ns(-r)=5608$ at all the points of the scan between $6.0836$ and $6.0984$, this is a total decrease of $48$. Beyond $r=6.2$ the scan shows $418$ decreases between consecutive points, and total decreases of more than a thousand: $\Ns(-7.4912)=55224$ and $\Ns(-7.4986)=54176$, and $\Ns(-7.5848)=60932$ and $\Ns(-7.5890)=59752$. These computations suggest that the decreases of $\Ns(-r)$ are unbounded, that is, that statement (ii) of Corollary~\ref{cor:dichotomy} is true. We expect that they are caused by collisions of the kind described in Section~\ref{sec:anatomy}, and that they are large for the same reason as the jumps of Theorem~\ref{thm:jumps}(b): by Theorem~\ref{thm:decomp} the closure consists of many separated pieces, and a collision between a prime power and a sum of larger prime powers closes gaps in many of these pieces at the same time.
 
 We conclude with some questions.
 
@@ -820,7 +1002,11 @@ Are there infinitely many $r_0>1$ at which $\Ns(-r)$ (respectively $C_r$) decrea
 \end{question}
 
 \begin{question}\label{q:far}
-Is $\Ns(-r)\le\Ns(-s)$ whenever $s\ge r+1$? More generally, how large can $\Ns(-r)-\Ns(-s)$ be for $s>r>1$? The same questions can be asked for $C_r$.
+Is $\Ns(-r)\le\Ns(-s)$ whenever $s\ge r+1$? Is the set of the numbers $\Ns(-r)-\Ns(-s)$ with $1<r<s$ unbounded, as the computations suggest? By Corollary~\ref{cor:dichotomy}, a negative answer to the second question would imply that there are infinitely many unitary Zubrilina numbers. The same questions can be asked for $C_r$.
+\end{question}
+
+\begin{question}\label{q:growth}
+What is the order of magnitude of $\log\Ns(-r)$ as $r\to\infty$? By Theorem~\ref{thm:bounds}(a) it is at least a constant multiple of $r/\log r$, and Remark~\ref{rem:upper} indicates that it is at most $r^{20/9+\epsilon}$.
 \end{question}
 
 \begin{question}\label{q:interval}
@@ -851,6 +1037,9 @@ C.~Defant, Connected components of complex divisor functions, \emph{J. Number Th
 
 \bibitem{DefantUnitary}
 C.~Defant, Ranges of unitary divisor functions, \emph{Integers} \textbf{18} (2018), Paper No.~A15. arXiv:1507.02654.
+
+\bibitem{HBI}
+D.~R.~Heath-Brown and H.~Iwaniec, On the difference between consecutive primes, \emph{Invent. Math.} \textbf{55} (1979), 49--69.
 
 \bibitem{Laatsch}
 R.~Laatsch, Measuring the abundancy of integers, \emph{Math. Mag.} \textbf{59} (1986), no.~2, 84--92.

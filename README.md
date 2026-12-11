@@ -12,9 +12,17 @@ closures of the ranges of the divisor function `σ_{-r}` and of the unitary divi
 - `N*(t)` is never equal to 4, to 6 or to 10, so that 4, 6 and 10 are unitary Zubrilina numbers;
   more precisely, `N*(-r) ≤ 3`, `= 5` or `≥ 7`, and `N*(-r) ≤ 9` or `≥ 11`, according to explicit
   inequalities between local factors, with `N*(-r) = 5` on `[7/3, 12/5]` and
-  `N*(-r) ∈ {9, 11}` on `[5/2, 21/8]`.
+  `N*(-r) ∈ {9, 11}` on `[5/2, 21/8]`;
+- for large exponents: `N*(-r) ≥ ∏_{p ≤ Q} (1 + ⌊log_p Q⌋) ≥ 2^π(Q)` whenever `r ≥ Q + 1`
+  (so `N*(-r) ≥ 2^π(r-1)` and `N*(-r) → ∞`), with an exact decomposition of the number of
+  components behind it; an explicit upper bound, so that `N*(-r)` is finite for every `r > 1`;
+  the function `r ↦ N*(-r)` is lower semicontinuous on `(1, ∞)` and has arbitrarily large
+  upward jumps; and if its decreases are bounded, then there are infinitely many unitary Zubrilina
+  numbers.
 
-Whether there are infinitely many unitary Zubrilina numbers (Defant's Conjecture 3.1) remains open.
+Whether there are infinitely many unitary Zubrilina numbers (Defant's Conjecture 3.1) remains
+open: the last statement is conditional, and the (non-rigorous) computations reported in
+Section 10 of the paper suggest that the decreases of `N*(-r)` are not bounded.
 
 All theorems, corollaries and propositions of the paper are formalized in Lean 4 with Mathlib.
 

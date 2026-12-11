@@ -54,6 +54,25 @@ Say that 5 is *strongly mighty* for `r` if `(1 + 9^(-r)) (1 + 25^(-r)) T_5 < 1 +
 | `Nstar_eq_nine`, `Nstar_eq_eleven` | `N*(-r) = 9` if `r ≥ 5/2` and 5 is not strongly mighty; `N*(-r) = 11` if `1 < r ≤ 21/8` and 5 is strongly mighty |
 | `Nstar_five_halves`, `Nstar_twentyone_eighths` | `N*(-5/2) = 9` and `N*(-21/8) = 11` |
 
+### Large exponents (`UnitaryRanges/LargeLower.lean`, `LargeSemicont.lean`, `LargeUpper.lean`, `LargeJumps.lean`)
+
+For a natural number `n` let `udiv n` be the set of unitary divisors of `n` and
+`udivLe Q n` the set of those that are at most `Q`.
+
+| Lean name | statement |
+|---|---|
+| `usig_numComponents_eq_sum` | if `r > 1`, `r ≥ Q + 1` and `C ⊆ ℕ`, then the number of components of the closure of `σ*_{-r}(C)` is the sum, over the sets `a ⊆ {0, …, Q}`, of the numbers of components of the closures of `σ*_{-r}({n ∈ C : udivLe Q n = a})` |
+| `card_divisors_lcmUpto_le_Nstar`, `card_divisors_lcmUpto`, `two_pow_primeCounting_le_card` | if `r > 1` and `r ≥ Q + 1`, then `N*(-r)` is at least the number of divisors of `lcm(1, …, Q)`, which is `∏_{p ≤ Q} (1 + ⌊log_p Q⌋) ≥ 2^π(Q)` |
+| `two_pow_primeCounting_le_Nstar`, `le_Nstar_of_two_pow` | `N*(-r) ≥ 2^π(Q)` for `r ≥ Q + 1`, and `N*(-r) ≥ Q` for `r ≥ 2^Q + 1` |
+| `sqrt_lt_card_primes` | for `n ≥ 3042` the interval `(n, 2n]` contains more than `√(2n)` primes |
+| `Nstar_le_prod_clog`, `Nstar_lt_top` | if `r > 1`, `P ≥ 3042`, `4^r ≤ 2P` and `P' > P` is prime, then `N*(-r) ≤ ∏_{p ≤ P} ⌈log_p P'⌉`; hence `N*(-r) < ∞` for every `r > 1` |
+| `usig_numComponents_lsc`, `Nstar_lsc`, `Nstar_lowerSemicontinuous` | lower semicontinuity in `r` of the number of components of the closure of `σ*_{-r}(C)`, for every `C ⊆ ℕ`; in particular `r ↦ N*(-r)` is lower semicontinuous on `(1, ∞)` |
+| `Nstar_jump` | for every `J ≥ 1` there is `r₀ ≥ 2^J + 1` such that every interval `(r₀, r₀ + ε)` contains an `r` with `N*(-r) ≥ N*(-r₀) + J` |
+| `infinite_zubrilina_of_bounded_decrease` | if `N*(-r) ≤ N*(-s) + C` for all `1 < r < s`, then for every `M` there is `m ≥ M` with `N*(t) ≠ m` for all real `t` |
+| `infinite_zubrilina_or_unbounded_decrease` | there are infinitely many unitary Zubrilina numbers, or for every `C` there are `1 < r < s` with `N*(-r) > N*(-s) + C` |
+
+The infinitude of unitary Zubrilina numbers itself (Defant's Conjecture 3.1) is not proved.
+
 ### Definitions
 
 The statements above rest on the following definitions (`UnitaryRanges/Defs.lean`,
@@ -75,6 +94,9 @@ def Mighty (p : ℕ) (r : ℝ) : Prop :=
 def StronglyMighty (r : ℝ) : Prop :=
   (1 + ((3 : ℝ) ^ (-r)) ^ 2) * (1 + ((5 : ℝ) ^ (-r)) ^ 2) * tail (unitarySigma (-r)) 5 <
     1 + (5 : ℝ) ^ (-r)
+
+def udiv (n : ℕ) : Finset ℕ := n.divisors.filter (fun d => Nat.Coprime d (n / d))
+def udivLe (Q n : ℕ) : Finset ℕ := (udiv n).filter (fun d => d ≤ Q)
 ```
 
 A set of real numbers is an interval if and only if it is order connected (`Set.OrdConnected`).
@@ -113,6 +135,22 @@ A set of real numbers is an interval if and only if it is order connected (`Set.
 | Proposition 8.2 | (a) `usig_numComponents_le_nine`, (b) `usig_numComponents_le_eleven`; the description by twenty-four intervals is `tenUpper_closure_eq` | `ZubTenUpper.lean` |
 | Proposition 8.3 | (a) `usig_nine_le_numComponents`, (b) `usig_eleven_le_numComponents` | `ZubTenLower.lean` |
 | proof of Theorem 1.5, exponents `t ≥ -1` | `Nstar_eq_top_of_nonneg`, `Nstar_eq_one` | `ZubSmall.lean`, `ZubSixSmall.lean`, `ZubSixMain.lean` |
+| Theorem 1.8 | (a) `card_divisors_lcmUpto_le_Nstar` with `card_divisors_lcmUpto` and `two_pow_primeCounting_le_card`; the two special cases are `two_pow_primeCounting_le_Nstar` and `le_Nstar_of_two_pow`; (b) `Nstar_le_prod_clog`, `Nstar_lt_top` | `LargeLower.lean`, `LargeUpper.lean` |
+| Theorem 1.9 | (a) `Nstar_lowerSemicontinuous`, (b) `Nstar_jump` | `LargeJumps.lean` |
+| Corollary 1.10 | `infinite_zubrilina_of_bounded_decrease`, `infinite_zubrilina_or_unbounded_decrease` | `LargeJumps.lean` |
+| Section 9, the facts on `U(ab)` and `U(p^e)` | `mem_udiv_mul`, `mem_udiv_prime_pow` | `LargeJumps.lean` |
+| Lemma 9.1 | `sum_rpow_le_tailB`, `tailB_lt`; the number `τ_q` is `tailB q r` | `LargeLower.lean` |
+| Lemma 9.2 | (a) `usig_sep_aux`, (b) `exists_sep_const` with `usig_class_sep` | `LargeLower.lean` |
+| Lemma 9.3 | `numComponents_biUnion_eq_sum` | `LargeTopology.lean` |
+| Theorem 9.4 | `usig_numComponents_eq_sum` (from `numComponents_closure_image_eq_sum`) | `LargeLower.lean`, `LargeTopology.lean` |
+| proof of Theorem 1.8(a) | `udivLe_injOn_divisors_lcmUpto`, `card_le_numComponents_of_injOn` | `LargeLower.lean` |
+| Lemma 9.5 | `numComponents_closure_image_lsc` | `LargeSemicont.lean` |
+| Lemma 9.6 | `usig_sub_le_zetaR`; `ζ(r)` is `zetaR r = ∑' k : ℕ, k^(-r)` | `LargeSemicont.lean` |
+| Proposition 9.7 | `usig_numComponents_lsc` | `LargeSemicont.lean` |
+| Proposition 9.8 | `sqrt_lt_card_primes` | `LargeUpper.lean` |
+| proof of Theorem 1.8(b) | `usig_largeOK_of_large`, `numComponents_biUnion_Icc_le` | `LargeUpper.lean` |
+| Lemma 9.10 | (a) `class_two_pow_eq`, `numComponents_class_two_pow`; (b) `Nstar_eq_mul_add`; the set `R` is `oddCore (2 ^ J)` | `LargeJumps.lean` |
+| proof of Theorem 1.9(b) | `coreCount_le_Nstar`, `le_coreCount`, `coreCount_lsc`, `classCount_lsc` | `LargeJumps.lean` |
 
 The statements are formalized in the generality in which the paper uses them:
 
@@ -131,9 +169,25 @@ The statements are formalized in the generality in which the paper uses them:
   condition `StronglyMighty r` or its negation.
 * The decimal values quoted in the proofs (for instance "the sum is 1.0527…") are not
   formalized as such; the formal proofs establish the inequalities in which they occur.
+* In Section 9 the numbers of components are elements of `ℕ∞`, and all the statements hold with
+  that meaning; finiteness of `N*(-r)` is `Nstar_lt_top`.  The classes of Theorem 9.4 are indexed
+  in Lean by all subsets of `{0, …, Q}` (`(Finset.range (Q + 1)).powerset`); the subsets that are
+  not of the form `udivLe Q n` (for instance those containing 0) give empty classes, which have
+  no components.  The set `𝒜` of Lemma 9.10 is `otherClasses J`.
+* In Theorem 1.8 the numbers `⌊log Q / log p⌋` and `⌈log P' / log p⌉` are `Nat.log p Q` and
+  `Nat.clog p P'`, the products run over `Nat.primesLE`, and `Nat.lcmUpto Q` is the least common
+  multiple of `1, …, Q`.  The bound `N*(-r) ≥ 2^π(r-1)` is `two_pow_primeCounting_le_Nstar` with
+  `Q = ⌊r - 1⌋`.  Proposition 9.8 is stated with the integer square root
+  (`Nat.sqrt (2 * n) < …`), which is equivalent.
+* Lower semicontinuity is formalized in the form "if `k ≤ ν` at `r₀`, then `k ≤ ν` near `r₀`"
+  for natural numbers `k` (`usig_numComponents_lsc`, `Nstar_lsc`), and for `N*` also in the form
+  stated in Theorem 1.9(a) (`Nstar_lowerSemicontinuous`).  Lemma 9.5 is proved for real functions
+  on an arbitrary type.
 
-Not formalized: Remarks 3.5, 5.2, 7.7 and 8.4, Section 6, Section 9, Figure 1, and the two columns
-of margins in Table 1 (the column `N` of that table is Theorem 1.3).
+Not formalized: Remarks 3.5, 5.2, 7.7, 8.4, 9.9 and 9.11, Section 6, Section 10, Figure 1, and the
+two columns of margins in Table 1 (the column `N` of that table is Theorem 1.3).  In particular the
+improved upper bound of Remark 9.9, the statements on the ordinary divisor function in
+Remark 9.11 and the decreases of `N*(-r)` reported in Section 10 are not formalized.
 
 ## Files
 
@@ -160,6 +214,11 @@ of margins in Table 1 (the column `N` of that table is Theorem 1.3).
 | `ZubTenUpper.lean` | the closure as a union of twenty-four intervals for `1 < r ≤ 21/8`; at most 9 components if 5 is not strongly mighty; at most 11 for `5/2 ≤ r ≤ 21/8` |
 | `ZubTenLower.lean` | at least 9 components for `r ≥ 5/2`; at least 11 if 5 is strongly mighty |
 | `ZubTenMain.lean` | the final statements on the number 10 |
+| `LargeTopology.lean` | components of a finite union of pairwise separated sets; invariance of the number of components under `x ↦ c x` |
+| `LargeLower.lean` | the tail estimate, the separation of the classes `{n : udivLe Q n = a}` for `r ≥ Q + 1`, the decomposition `usig_numComponents_eq_sum`, and the lower bounds for `N*(-r)` |
+| `LargeSemicont.lean` | lower semicontinuity of the number of components under uniform perturbations and in the exponent `r` |
+| `LargeUpper.lean` | more than `√(2n)` primes in `(n, 2n]` for `n ≥ 3042`; the upper bound `Nstar_le_prod_clog`; finiteness of `N*(-r)` |
+| `LargeJumps.lean` | unitary divisors of coprime products; the classes `{1, 2^j}`; `Nstar_jump`; the relation with Defant's conjecture on unitary Zubrilina numbers |
 
 ## Checking
 
@@ -172,7 +231,7 @@ lake build           # about ten minutes
 lake env lean Audit.lean
 ```
 
-`Audit.lean` prints the axioms used by the main theorems (90 statements); each line should read
+`Audit.lean` prints the axioms used by the main theorems (155 statements); each line should read
 `depends on axioms: [propext, Classical.choice, Quot.sound]`.
 The development contains no `sorry`, no additional axioms and no `native_decide`: all the finite
 computations are evaluated by the Lean kernel.
@@ -193,7 +252,9 @@ The certificates in `Certificates.lean` and the table in `DensityData.lean` were
 in exact integer arithmetic.  The tables in `ZubTenData.lean` were generated by
 `../numerics/gen_ten.py`.  `../numerics/zubrilina.py` and `../numerics/ten.py` recompute
 (non-rigorously, with mpmath) the numbers quoted in Sections 7 and 8 of the paper and search the
-ten gaps for values by brute force.
+ten gaps for values by brute force.  `../numerics/decreases.py` produces the (non-rigorous)
+numbers on the decreases of `N*(-r)` for `4.6 < r ≤ 7.6` quoted in Section 10; its output is in
+`../numerics/decreases_scan.txt` and `../numerics/decreases_hp.txt`.
 
 ## License
 
