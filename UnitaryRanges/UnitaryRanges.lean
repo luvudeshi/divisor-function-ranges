@@ -32,3 +32,6 @@ import UnitaryRanges.LargeLower
 import UnitaryRanges.LargeSemicont
 import UnitaryRanges.LargeUpper
 import UnitaryRanges.LargeJumps
+import UnitaryRanges.LargeSquarefree
+import UnitaryRanges.LargeBinary
+import UnitaryRanges.LargeInfinitary

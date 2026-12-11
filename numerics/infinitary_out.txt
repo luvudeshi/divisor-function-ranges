@@ -1,0 +1,106 @@
+$ python infinitary.py check 2000
+the two computations agree for n = 1, ..., 2000; first values: 1, 3, 4, 5, 6, 12, 8, 15, 10, 18, 12, 20, 14, 24, 24, 17, 18, 30, 20, 30
+
+$ python infinitary.py events 1.01 6.0 0.01
+N_inf = 1 = 2^0 * 1 at r = 1.01 (50 digits)
+   r ~ 2.231108503 : 1 -> 2 = 2^1 * 1
+   r ~ 2.660287119 : 2 -> 4 = 2^2 * 1
+   r ~ 2.682961984 : 4 -> 12 = 2^2 * 3
+   r ~ 2.858705632 : 12 -> 16 = 2^4 * 1
+   r ~ 3.335948751 : 16 -> 32 = 2^5 * 1
+   r ~ 3.945146333 : 32 -> 64 = 2^6 * 1
+   r ~ 4.447937924 : 64 -> 128 = 2^7 * 1
+   r ~ 4.722447209 : 128 -> 256 = 2^8 * 1
+   r ~ 4.884203946 : 256 -> 768 = 2^8 * 3
+   r ~ 5.431433887 : 768 -> 1280 = 2^8 * 5
+   r ~ 5.664207643 : 1280 -> 1792 = 2^8 * 7
+   r ~ 5.791519307 : 1792 -> 4864 = 2^8 * 19
+   r ~ 5.804507766 : 4864 -> 15104 = 2^8 * 59
+N_inf = 15104 = 2^8 * 59 at r = 6.0; 13 changes
+
+$ python infinitary.py scan 6.0 8.0 0.002
+scan of [6, 8] with step 0.002 (double precision)
+r = 6.0000 : N_inf = 15104 = 2^8 * 59
+r = 6.0080 : N_inf = 15616 = 2^8 * 61
+r = 6.0580 : N_inf = 19200 = 2^8 * 75
+r = 6.0620 : N_inf = 19712 = 2^8 * 77
+r = 6.0840 : N_inf = 17664 = 2^8 * 69   decrease by 2048
+r = 6.1080 : N_inf = 18176 = 2^8 * 71
+r = 6.1480 : N_inf = 17664 = 2^8 * 69   decrease by 512
+r = 6.2480 : N_inf = 18688 = 2^8 * 73
+r = 6.2800 : N_inf = 19712 = 2^8 * 77
+r = 6.3000 : N_inf = 18688 = 2^8 * 73   decrease by 1024
+r = 6.3100 : N_inf = 18944 = 2^8 * 74
+r = 6.3560 : N_inf = 18688 = 2^8 * 73   decrease by 256
+r = 6.3940 : N_inf = 17152 = 2^8 * 67   decrease by 1536
+r = 6.4240 : N_inf = 17664 = 2^8 * 69
+r = 6.4900 : N_inf = 19712 = 2^8 * 77
+r = 6.5460 : N_inf = 17664 = 2^8 * 69   decrease by 2048
+r = 6.6180 : N_inf = 19200 = 2^8 * 75
+r = 6.6260 : N_inf = 18688 = 2^8 * 73   decrease by 512
+r = 6.6820 : N_inf = 19712 = 2^8 * 77
+r = 6.6840 : N_inf = 19968 = 2^8 * 78
+r = 6.7380 : N_inf = 18944 = 2^8 * 74   decrease by 1024
+r = 6.7480 : N_inf = 18688 = 2^8 * 73   decrease by 256
+r = 6.7540 : N_inf = 17664 = 2^8 * 69   decrease by 1024
+r = 6.7880 : N_inf = 19200 = 2^8 * 75
+r = 6.8060 : N_inf = 21760 = 2^8 * 85
+r = 6.8180 : N_inf = 21248 = 2^8 * 83   decrease by 512
+r = 6.8640 : N_inf = 20736 = 2^8 * 81   decrease by 512
+r = 6.8660 : N_inf = 21248 = 2^8 * 83
+r = 6.8840 : N_inf = 22272 = 2^8 * 87
+r = 6.9220 : N_inf = 21248 = 2^8 * 83   decrease by 1024
+r = 6.9260 : N_inf = 20736 = 2^8 * 81   decrease by 512
+r = 6.9600 : N_inf = 21760 = 2^8 * 85
+r = 6.9640 : N_inf = 22272 = 2^8 * 87
+r = 7.0140 : N_inf = 20736 = 2^8 * 81   decrease by 1536
+r = 7.0180 : N_inf = 20992 = 2^8 * 82
+r = 7.0460 : N_inf = 22016 = 2^8 * 86
+r = 7.0740 : N_inf = 21760 = 2^8 * 85   decrease by 256
+r = 7.0940 : N_inf = 22272 = 2^8 * 87
+r = 7.1020 : N_inf = 22784 = 2^8 * 89
+r = 7.1080 : N_inf = 21760 = 2^8 * 85   decrease by 1024
+r = 7.1360 : N_inf = 22272 = 2^8 * 87
+r = 7.1460 : N_inf = 21760 = 2^8 * 85   decrease by 512
+r = 7.1680 : N_inf = 22784 = 2^8 * 89
+r = 7.1800 : N_inf = 23040 = 2^8 * 90
+r = 7.1920 : N_inf = 22528 = 2^8 * 88   decrease by 512
+r = 7.2380 : N_inf = 23040 = 2^8 * 90
+r = 7.2400 : N_inf = 22016 = 2^8 * 86   decrease by 1024
+r = 7.2600 : N_inf = 23040 = 2^8 * 90
+r = 7.3040 : N_inf = 30208 = 2^8 * 118
+r = 7.3120 : N_inf = 29184 = 2^8 * 114   decrease by 1024
+r = 7.3300 : N_inf = 31232 = 2^8 * 122
+r = 7.3560 : N_inf = 30208 = 2^8 * 118   decrease by 1024
+r = 7.3700 : N_inf = 30720 = 2^8 * 120
+r = 7.3940 : N_inf = 31744 = 2^8 * 124
+r = 7.3960 : N_inf = 31488 = 2^8 * 123   decrease by 256
+r = 7.4200 : N_inf = 30976 = 2^8 * 121   decrease by 512
+r = 7.4320 : N_inf = 32000 = 2^8 * 125
+r = 7.4620 : N_inf = 31488 = 2^8 * 123   decrease by 512
+r = 7.4740 : N_inf = 31744 = 2^8 * 124
+r = 7.4900 : N_inf = 32256 = 2^8 * 126
+r = 7.5020 : N_inf = 31744 = 2^8 * 124   decrease by 512
+r = 7.5220 : N_inf = 31488 = 2^8 * 123   decrease by 256
+r = 7.5320 : N_inf = 32000 = 2^8 * 125
+r = 7.5600 : N_inf = 30976 = 2^8 * 121   decrease by 1024
+r = 7.5680 : N_inf = 31488 = 2^8 * 123
+r = 7.5860 : N_inf = 31744 = 2^8 * 124
+r = 7.5960 : N_inf = 31488 = 2^8 * 123   decrease by 256
+r = 7.6140 : N_inf = 30976 = 2^8 * 121   decrease by 512
+r = 7.6220 : N_inf = 32000 = 2^8 * 125
+r = 7.6480 : N_inf = 31488 = 2^8 * 123   decrease by 512
+r = 7.6540 : N_inf = 31744 = 2^8 * 124
+r = 7.6720 : N_inf = 32256 = 2^8 * 126
+r = 7.6980 : N_inf = 32000 = 2^8 * 125   decrease by 256
+r = 7.7040 : N_inf = 32512 = 2^8 * 127
+r = 7.7500 : N_inf = 32768 = 2^15 * 1
+32 decreases between consecutive grid points
+
+$ python infinitary.py values 6.062 6.084 6.964 7.014 7.74 7.75
+r = 6.062 : N_inf = 19712 = 2^8 * 77 (50 digits); largest mighty element 31
+r = 6.084 : N_inf = 17664 = 2^8 * 69 (50 digits); largest mighty element 31
+r = 6.964 : N_inf = 22272 = 2^8 * 87 (50 digits); largest mighty element 31
+r = 7.014 : N_inf = 20736 = 2^8 * 81 (50 digits); largest mighty element 31
+r = 7.74 : N_inf = 32512 = 2^8 * 127 (50 digits); largest mighty element 31
+r = 7.75 : N_inf = 32768 = 2^15 * 1 (50 digits); largest mighty element 31

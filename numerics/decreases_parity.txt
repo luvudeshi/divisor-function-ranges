@@ -1,0 +1,20 @@
+$ python decreases.py parity 4.6 5.2 0.0005
+parity of N*(-r) on the grid [4.6, 5.2] with step 0.0005 (double precision)
+1201 points; N odd at 258 of them
+number of points with 2^v exactly dividing N: v=0: 258, v=1: 114, v=2: 180, v=3: 74, v=4: 561, v=5: 5, v=6: 1, v=7: 8
+N divisible by 8 at 649 points
+odd values (first and last six): N = 539 at r = 4.6005, N = 539 at r = 4.6010, N = 539 at r = 4.6015, N = 539 at r = 4.6020, N = 539 at r = 4.6025, N = 539 at r = 4.6030, N = 751 at r = 4.8850, N = 751 at r = 4.8855, N = 751 at r = 4.8860, N = 751 at r = 4.8865, N = 751 at r = 4.8870, N = 751 at r = 4.8875
+
+$ python decreases.py parity 5.2 6.2 0.0005
+parity of N*(-r) on the grid [5.2, 6.2] with step 0.0005 (double precision)
+2001 points; N odd at 5 of them
+number of points with 2^v exactly dividing N: v=0: 5, v=1: 13, v=2: 167, v=3: 633, v=4: 927, v=5: 124, v=6: 42, v=7: 33, v=9: 57
+N divisible by 8 at 1816 points
+odd values: N = 1111 at r = 5.5365, N = 2555 at r = 5.5815, N = 2645 at r = 5.5830, N = 3121 at r = 5.7875, N = 4287 at r = 5.7930
+
+$ python decreases.py values 5.5365 5.5815 5.583 5.7875 5.793
+r = 5.5365 : N = 1111 (80 digits); largest mighty prime 23
+r = 5.5815 : N = 2555 (80 digits); largest mighty prime 31
+r = 5.583 : N = 2645 (80 digits); largest mighty prime 31
+r = 5.7875 : N = 3121 (80 digits); largest mighty prime 31
+r = 5.793 : N = 4287 (80 digits); largest mighty prime 31

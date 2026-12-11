@@ -1,0 +1,47 @@
+$ python squarefree.py events 1.2 6.0 0.004
+N_sf = 1 = 2^0 * 1 at r = 1.2 (50 digits)
+   r ~ 1.864634567 : 1 -> 2 = 2^1 * 1
+   r ~ 1.865256296 : 2 -> 4 = 2^2 * 1
+   r ~ 2.278861926 : 4 -> 8 = 2^3 * 1
+   r ~ 2.418326317 : 8 -> 16 = 2^4 * 1
+   r ~ 3.513489192 : 16 -> 48 = 2^4 * 3
+   r ~ 3.774242731 : 48 -> 64 = 2^6 * 1
+   r ~ 4.096207542 : 64 -> 192 = 2^6 * 3
+   r ~ 4.487536442 : 192 -> 448 = 2^6 * 7
+   r ~ 4.896951863 : 448 -> 512 = 2^9 * 1
+   r ~ 5.567178007 : 512 -> 1536 = 2^9 * 3
+N_sf = 1536 = 2^9 * 3 at r = 6.0; 10 changes
+
+$ python squarefree.py scan 6.0 10.8 0.001
+scan of [6, 10.8] with step 0.001 (double precision)
+r = 6.0000 : N_sf = 1536 = 2^9 * 3
+r = 7.1730 : N_sf = 2048 = 2^11 * 1
+r = 7.2560 : N_sf = 10240 = 2^11 * 5
+r = 7.4850 : N_sf = 18432 = 2^11 * 9
+r = 7.7470 : N_sf = 26624 = 2^11 * 13
+r = 8.0640 : N_sf = 28672 = 2^12 * 7
+r = 8.9070 : N_sf = 53248 = 2^12 * 13
+r = 9.3800 : N_sf = 61440 = 2^12 * 15
+r = 9.7160 : N_sf = 184320 = 2^12 * 45
+r = 9.7810 : N_sf = 188416 = 2^12 * 46
+r = 9.7860 : N_sf = 184320 = 2^12 * 45   decrease by 4096
+r = 9.9740 : N_sf = 192512 = 2^12 * 47
+r = 10.1470 : N_sf = 196608 = 2^16 * 3
+r = 10.3410 : N_sf = 2162688 = 2^16 * 33
+r = 10.3980 : N_sf = 2949120 = 2^16 * 45
+r = 10.7140 : N_sf = 4521984 = 2^16 * 69
+r = 10.7530 : N_sf = 2949120 = 2^16 * 45   decrease by 1572864
+2 decreases between consecutive grid points
+
+$ python squarefree.py values 7.2 7.3 9.72 9.781 9.786 10.714 10.753
+r = 7.2 : N_sf = 2048 = 2^11 * 1 (50 digits); largest mighty prime 31
+r = 7.3 : N_sf = 10240 = 2^11 * 5 (50 digits); largest mighty prime 47
+r = 9.72 : N_sf = 184320 = 2^12 * 45 (50 digits); largest mighty prime 61
+r = 9.781 : N_sf = 188416 = 2^12 * 46 (50 digits); largest mighty prime 61
+r = 9.786 : N_sf = 184320 = 2^12 * 45 (50 digits); largest mighty prime 61
+r = 10.714 : N_sf = 4521984 = 2^16 * 69 (50 digits); largest mighty prime 113
+r = 10.753 : N_sf = 2949120 = 2^16 * 45 (50 digits); largest mighty prime 113
+
+$ python squarefree.py events 1.01 1.2 0.01
+N_sf = 1 = 2^0 * 1 at r = 1.01 (50 digits)
+N_sf = 1 = 2^0 * 1 at r = 1.2; 0 changes

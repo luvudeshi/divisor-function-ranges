@@ -257,12 +257,28 @@ theorem zubSmall_exists_prod_le_lt {a : ℕ → ℝ} (ha : ∀ i, 0 ≤ a i) (hn
     rw [← Nat.succ_eq_add_one, ← hN]
     exact hfind
 
+/-- A product of pairwise coprime squarefree numbers is squarefree. -/
+theorem squarefree_prod_of_coprime (s : Finset ℕ) (g : ℕ → ℕ)
+    (hcop : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → Nat.Coprime (g i) (g j))
+    (hsq : ∀ i ∈ s, Squarefree (g i)) : Squarefree (∏ i ∈ s, g i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.prod_insert ha, Nat.squarefree_mul_iff]
+    refine ⟨Nat.Coprime.prod_right fun j hj => ?_, hsq a (Finset.mem_insert_self a s),
+      ih (fun i hi j hj hij => hcop i (Finset.mem_insert_of_mem hi) j (Finset.mem_insert_of_mem hj)
+        hij) fun i hi => hsq i (Finset.mem_insert_of_mem hi)⟩
+    exact hcop a (Finset.mem_insert_self a s) j (Finset.mem_insert_of_mem hj)
+      fun h => ha (h ▸ hj)
+
 /-- For `-1 ≤ t < 0` every `v ≥ 1` is approximated from below, with an arbitrarily small error
 `ε`, by values of `σ*_t` at products of distinct large primes: all primes `q ≥ M` have
 `q^t < ε / v`, the products `∏ (1 + q^t)` over the primes in `[M, M + N)` increase by a factor
 less than `1 + ε / v` in each step, and they are unbounded because `∑ q^t` diverges. -/
-theorem zubSmall_dense {t : ℝ} (ht1 : -1 ≤ t) (ht0 : t < 0) {v : ℝ} (hv : 1 ≤ v) {ε : ℝ}
-    (hε : 0 < ε) : ∃ n : ℕ, 0 < n ∧ unitarySigma t n ≤ v ∧ v < unitarySigma t n + ε := by
+theorem zubSmall_dense_squarefree {t : ℝ} (ht1 : -1 ≤ t) (ht0 : t < 0) {v : ℝ} (hv : 1 ≤ v)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ n : ℕ, Squarefree n ∧ unitarySigma t n ≤ v ∧ v < unitarySigma t n + ε := by
   have hv0 : 0 < v := by linarith
   have hδ0 : 0 < ε / v := div_pos hε hv0
   -- all `q ≥ M` have `q^t < ε / v`
@@ -306,8 +322,12 @@ theorem zubSmall_dense {t : ℝ} (ht1 : -1 ≤ t) (ht0 : t < 0) {v : ℝ} (hv : 
     · intro i hi j hj hij
       rw [hs, Finset.mem_filter] at hi hj
       exact (Nat.coprime_primes hi.2 hj.2).2 (by omega)
-  refine ⟨∏ i ∈ s, (i + M), Finset.prod_pos fun i hi => ?_, ?_, ?_⟩
-  · exact (Finset.mem_filter.1 hi).2.pos
+  refine ⟨∏ i ∈ s, (i + M), ?_, ?_, ?_⟩
+  · refine squarefree_prod_of_coprime s (fun i => i + M) (fun i hi j hj hij => ?_) fun i hi => ?_
+    · rw [hs, Finset.mem_filter] at hi hj
+      exact (Nat.coprime_primes hi.2 hj.2).2 (by omega)
+    · rw [hs, Finset.mem_filter] at hi
+      exact hi.2.prime.squarefree
   · rw [← hprod]
     exact hN1
   · rw [← hprod]
@@ -322,6 +342,12 @@ theorem zubSmall_dense {t : ℝ} (ht1 : -1 ≤ t) (ht0 : t < 0) {v : ℝ} (hv : 
     have h3 : v * (ε / v) = ε := by
       field_simp
     linarith
+
+/-- For `-1 ≤ t < 0` every `v ≥ 1` is approximated from below by values of `σ*_t`. -/
+theorem zubSmall_dense {t : ℝ} (ht1 : -1 ≤ t) (ht0 : t < 0) {v : ℝ} (hv : 1 ≤ v) {ε : ℝ}
+    (hε : 0 < ε) : ∃ n : ℕ, 0 < n ∧ unitarySigma t n ≤ v ∧ v < unitarySigma t n + ε := by
+  obtain ⟨n, hn, h1, h2⟩ := zubSmall_dense_squarefree ht1 ht0 hv hε
+  exact ⟨n, Nat.pos_of_ne_zero hn.ne_zero, h1, h2⟩
 
 /-- For `-1 ≤ t < 0` the closure of the range of `σ*_t` is `[1, ∞)`. -/
 theorem zubSmall_closure_eq_Ici {t : ℝ} (ht1 : -1 ≤ t) (ht0 : t < 0) :

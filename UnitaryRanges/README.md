@@ -73,10 +73,79 @@ For a natural number `n` let `udiv n` be the set of unitary divisors of `n` and
 
 The infinitude of unitary Zubrilina numbers itself (Defant's Conjecture 3.1) is not proved.
 
+### Squarefree arguments (`UnitaryRanges/LargeSquarefree.lean`)
+
+For a squarefree `n` every divisor of `n` is unitary, so that
+`σ_t(n) = σ*_t(n) = ∏_{p ∣ n} (1 + p^t)`.  Let `Nsqf t` be the number of connected components of
+the closure of `σ*_t({n : n squarefree})`, and let `NsqfCore Q t` be the same number for the
+squarefree integers all of whose prime factors are greater than `Q` (`sqfCore Q`).
+
+| Lean name | statement |
+|---|---|
+| `Nsqf_eq_one`, `Nsqf_eq_top` | `Nsqf t = 1` for `-1 ≤ t < 0`, and `Nsqf t = ∞` for `t ≥ 0` |
+| `Nsqf_eq_two_pow_mul` | if `r > 1` and `r ≥ Q + 1`, then `Nsqf (-r) = 2^π(Q) * NsqfCore Q (-r)` |
+| `two_pow_primeCounting_dvd`, `two_pow_primeCounting_le_Nsqf` | if `r > 1` and `r ≥ Q + 1`, then `2^π(Q)` divides `Nsqf (-r)`, and `Nsqf (-r) ≥ 2^π(Q)` |
+| `Nsqf_le_two_pow`, `Nsqf_lt_top` | if `r > 1`, `P ≥ 3042` and `4^r ≤ 2P`, then `Nsqf (-r) ≤ 2^π(P)`; hence `Nsqf (-r) < ∞` for every `r > 1` |
+| `Nsqf_value_le_of_not_dvd` | if `Nsqf t = m` for a real `t` and a natural number `m` that is not divisible by `2^π(Q)`, then `m ≤ 2^π(max 3042 (4^(Q+1)))` |
+| `finite_Nsqf_values_not_dvd` | for every `k`, the set of the natural numbers `m` that are not divisible by `2^k` and satisfy `Nsqf t = m` for some real `t` is finite |
+| `exists_odd_not_Nsqf_value` | for every `M` there is an odd `m ≥ M` with `Nsqf t ≠ m` for all real `t` |
+| `Nsqf_values_density_zero` | `#{m < x : Nsqf t = m for some real t} / x → 0` as `x → ∞` |
+| `two_dvd_Nsqf`, `four_dvd_Nsqf` | if `Nsqf (-r) = m` for a natural number `m`, then `m` is even if `r ≥ 3`, and divisible by `4` if `r ≥ 4` |
+
+### Sets with distinct subset products (`UnitaryRanges/LargeBinary.lean`)
+
+Let `Λ` be a set of natural numbers.  For a finite set `F` let `binVal t F = ∏_{q ∈ F} (1 + q^t)`,
+let `binRange Λ t` be the set of the numbers `binVal t F` for the finite subsets `F` of `Λ`, and
+let `Nbin Λ t` be the number of connected components of its closure.  `ProdInj Λ` says that
+different finite subsets of `Λ` have different products, `binCount Λ Q` is the number of elements
+of `Λ` that are at most `Q`, and `binAbove Λ Q` is the set of the elements of `Λ` that are greater
+than `Q`.  In the following table `hΛ` stands for the two hypotheses `ProdInj Λ` and
+`∀ q ∈ Λ, 0 < q`, and `hprimes` for the hypothesis that `Λ` contains all primes.
+
+| Lean name | statement |
+|---|---|
+| `Nbin_eq_one`, `Nbin_eq_top` | under `hprimes`: `Nbin Λ t = 1` for `-1 ≤ t < 0`, and `Nbin Λ t = ∞` for `t ≥ 0` |
+| `Nbin_eq_two_pow_mul` | under `hΛ`: if `r > 1` and `r ≥ Q + 1`, then `Nbin Λ (-r) = 2^(binCount Λ Q) * Nbin (binAbove Λ Q) (-r)` |
+| `two_pow_binCount_dvd`, `two_pow_binCount_le_Nbin` | under `hΛ`: if `r > 1` and `r ≥ Q + 1`, then `2^(binCount Λ Q)` divides `Nbin Λ (-r)` (if this is a natural number), and `Nbin Λ (-r) ≥ 2^(binCount Λ Q)` |
+| `Nbin_le_two_pow`, `Nbin_lt_top` | under `hprimes`: if `r > 1`, `P ≥ 3042` and `4^r ≤ 2P`, then `Nbin Λ (-r) ≤ 2^(binCount Λ P)`; hence `Nbin Λ (-r) < ∞` for every `r > 1` |
+| `Nbin_value_le_of_not_dvd` | under `hΛ` and `hprimes`: if `Nbin Λ t = m` for a real `t` and a natural number `m` that is not divisible by `2^(binCount Λ Q)`, then `m ≤ 2^(binCount Λ (max 3042 (4^(Q+1))))` |
+| `finite_Nbin_values_not_dvd`, `exists_odd_not_Nbin_value`, `Nbin_values_density_zero` | under `hΛ` and `hprimes`: for every `k`, only finitely many natural numbers that are not divisible by `2^k` are values of `Nbin Λ`; for every `M` there is an odd `m ≥ M` with `Nbin Λ t ≠ m` for all real `t`; and `#{m < x : Nbin Λ t = m for some real t} / x → 0` as `x → ∞` |
+| `prodInj_primes`, `Nbin_primes`, `Nbin_primes_above`, `binCount_primes` | the set of all primes satisfies `ProdInj`, and for this set `Nbin`, `Nbin` of the primes greater than `Q`, and `binCount` are `Nsqf`, `NsqfCore Q` and `Nat.primeCounting` (`prodInj_primes` is in `LargeInfinitary.lean`) |
+
+### The infinitary divisor functions (`UnitaryRanges/LargeInfinitary.lean`)
+
+`IsInfDivisor d n` says that `d` divides `n` and that, for every prime `p`, every binary digit 1
+of the exponent of `p` in `d` is a binary digit 1 of the exponent of `p` in `n`, and
+`infSigma t n` is the sum of `d^t` over the infinitary divisors `d` of `n`.  `infPrimes` is the
+set of the integers `p^(2^j)` with `p` prime, and `infFactors n` is the set of the numbers
+`p^(2^j)` such that `2^j` occurs in the binary expansion of the exponent of `p` in `n`.  `Ninf t`
+is the number of connected components of the closure of the range of `infSigma t` on the positive
+integers, `NinfCore Q t` is the same number for the positive integers `n` such that all elements
+of `infFactors n` are greater than `Q` (`infCore Q`), and `infCount Q` is the number of elements
+of `infPrimes` that are at most `Q`.
+
+| Lean name | statement |
+|---|---|
+| `prod_infFactors`, `infFactors_prod`, `prodInj_infPrimes` | every `n ≠ 0` is the product of the elements of `infFactors n`; `infFactors (∏ F) = F` for every finite subset `F` of `infPrimes`; hence different finite subsets of `infPrimes` have different products |
+| `infDivisors_eq_subProds`, `isInfDivisor_iff_infFactors_subset` | for `n ≠ 0`, the infinitary divisors of `n` are the products of the subsets of `infFactors n`, and `d` is an infinitary divisor of `n` if and only if `d ∣ n` and `infFactors d ⊆ infFactors n` |
+| `infSigma_eq_prod` | for `n ≠ 0`, `infSigma t n = ∏_{q ∈ infFactors n} (1 + q^t)` |
+| `isInfDivisor_prime_pow_iff` | for a prime `p`, `p^c` is an infinitary divisor of `p^a` if and only if every binary digit 1 of `c` is a binary digit 1 of `a` |
+| `Ninf_eq_one`, `Ninf_eq_top` | `Ninf t = 1` for `-1 ≤ t < 0`, and `Ninf t = ∞` for `t ≥ 0` |
+| `Ninf_eq_two_pow_mul` | if `r > 1` and `r ≥ Q + 1`, then `Ninf (-r) = 2^(infCount Q) * NinfCore Q (-r)` |
+| `two_pow_infCount_dvd`, `two_pow_infCount_le_Ninf` | if `r > 1` and `r ≥ Q + 1`, then `2^(infCount Q)` divides `Ninf (-r)`, and `Ninf (-r) ≥ 2^(infCount Q)` |
+| `Ninf_le_two_pow`, `Ninf_lt_top` | if `r > 1`, `P ≥ 3042` and `4^r ≤ 2P`, then `Ninf (-r) ≤ 2^(infCount P)`; hence `Ninf (-r) < ∞` for every `r > 1` |
+| `Ninf_value_le_of_not_dvd` | if `Ninf t = m` for a real `t` and a natural number `m` that is not divisible by `2^(infCount Q)`, then `m ≤ 2^(infCount (max 3042 (4^(Q+1))))` |
+| `finite_Ninf_values_not_dvd`, `exists_odd_not_Ninf_value`, `Ninf_values_density_zero` | for every `k`, only finitely many natural numbers that are not divisible by `2^k` are values of `Ninf`; for every `M` there is an odd `m ≥ M` with `Ninf t ≠ m` for all real `t`; and `#{m < x : Ninf t = m for some real t} / x → 0` as `x → ∞` |
+| `primeCounting_le_infCount`, `infCount_eq_ncard` | `π(Q) ≤ infCount Q`, and `infCount Q` is the number of the `q ∈ infPrimes` with `q ≤ Q` |
+| `mem_infPrimes_of_le_four`, `infCount_of_le_four` | a natural number `q ≤ 4` belongs to `infPrimes` if and only if `q ≥ 2`; hence `infCount Q = Q - 1` for `Q ≤ 4` |
+| `two_dvd_Ninf`, `four_dvd_Ninf`, `eight_dvd_Ninf` | if `Ninf (-r) = m` for a natural number `m`, then `m` is even if `r ≥ 3`, divisible by `4` if `r ≥ 4`, and divisible by `8` if `r ≥ 5` |
+
 ### Definitions
 
 The statements above rest on the following definitions (`UnitaryRanges/Defs.lean`,
-`UnitaryRanges/Main.lean`, `UnitaryRanges/ZubSixMain.lean`, `UnitaryRanges/ZubTenMain.lean`).
+`UnitaryRanges/Main.lean`, `UnitaryRanges/ZubSixMain.lean`, `UnitaryRanges/ZubTenMain.lean`,
+`UnitaryRanges/LargeLower.lean`, `UnitaryRanges/LargeSquarefree.lean`,
+`UnitaryRanges/LargeBinary.lean`, `UnitaryRanges/LargeInfinitary.lean`).
 
 ```lean
 noncomputable def unitarySigma (t : ℝ) (n : ℕ) : ℝ :=
@@ -97,6 +166,40 @@ def StronglyMighty (r : ℝ) : Prop :=
 
 def udiv (n : ℕ) : Finset ℕ := n.divisors.filter (fun d => Nat.Coprime d (n / d))
 def udivLe (Q n : ℕ) : Finset ℕ := (udiv n).filter (fun d => d ≤ Q)
+
+def sqfCore (Q : ℕ) : Set ℕ := {m | Squarefree m ∧ ∀ p : ℕ, p.Prime → p ∣ m → Q < p}
+noncomputable def Nsqf (t : ℝ) : ℕ∞ :=
+  numComponents (closure (unitarySigma t '' {n : ℕ | Squarefree n}))
+noncomputable def NsqfCore (Q : ℕ) (t : ℝ) : ℕ∞ :=
+  numComponents (closure (unitarySigma t '' sqfCore Q))
+def primesDvdLe (Q n : ℕ) : Finset ℕ := n.primeFactors.filter (fun p => p ≤ Q)
+def sqfLe (Q : ℕ) (T : Finset ℕ) : Finset ℕ := (∏ p ∈ T, p).divisors.filter (fun d => d ≤ Q)
+noncomputable def sqfSigma (t : ℝ) (n : ℕ) : ℝ := ∏ p ∈ n.primeFactors, (1 + (p : ℝ) ^ t)
+
+noncomputable def binVal (t : ℝ) (F : Finset ℕ) : ℝ := ∏ q ∈ F, (1 + (q : ℝ) ^ t)
+noncomputable def binRange (Λ : Set ℕ) (t : ℝ) : Set ℝ :=
+  binVal t '' {F : Finset ℕ | ∀ q ∈ F, q ∈ Λ}
+noncomputable def Nbin (Λ : Set ℕ) (t : ℝ) : ℕ∞ := numComponents (closure (binRange Λ t))
+def ProdInj (Λ : Set ℕ) : Prop :=
+  ∀ F G : Finset ℕ, (∀ q ∈ F, q ∈ Λ) → (∀ q ∈ G, q ∈ Λ) → ∏ q ∈ F, q = ∏ q ∈ G, q → F = G
+def binAbove (Λ : Set ℕ) (Q : ℕ) : Set ℕ := {q | q ∈ Λ ∧ Q < q}
+noncomputable def binLe (Λ : Set ℕ) (Q : ℕ) : Finset ℕ := (Finset.range (Q + 1)).filter (· ∈ Λ)
+noncomputable def binCount (Λ : Set ℕ) (Q : ℕ) : ℕ := (binLe Λ Q).card
+def subProds (F : Finset ℕ) : Finset ℕ := F.powerset.image fun B => ∏ q ∈ B, q
+
+def infPrimes : Set ℕ := {q | ∃ p j : ℕ, p.Prime ∧ q = p ^ 2 ^ j}
+def infFactors (n : ℕ) : Finset ℕ :=
+  n.primeFactors.biUnion fun p =>
+    (n.factorization p).bitIndices.toFinset.image fun j => p ^ 2 ^ j
+def IsInfDivisor (d n : ℕ) : Prop :=
+  d ∣ n ∧ ∀ p j : ℕ, (d.factorization p).testBit j = true → (n.factorization p).testBit j = true
+noncomputable def infDivisors (n : ℕ) : Finset ℕ := n.divisors.filter fun d => IsInfDivisor d n
+noncomputable def infSigma (t : ℝ) (n : ℕ) : ℝ := ∑ d ∈ infDivisors n, (d : ℝ) ^ t
+noncomputable def Ninf (t : ℝ) : ℕ∞ := numComponents (closure (posRange (infSigma t)))
+noncomputable def infCount (Q : ℕ) : ℕ := binCount infPrimes Q
+def infCore (Q : ℕ) : Set ℕ := {n | 0 < n ∧ ∀ q ∈ infFactors n, Q < q}
+noncomputable def NinfCore (Q : ℕ) (t : ℝ) : ℕ∞ :=
+  numComponents (closure (infSigma t '' infCore Q))
 ```
 
 A set of real numbers is an interval if and only if it is order connected (`Set.OrdConnected`).
@@ -151,6 +254,22 @@ A set of real numbers is an interval if and only if it is order connected (`Set.
 | proof of Theorem 1.8(b) | `usig_largeOK_of_large`, `numComponents_biUnion_Icc_le` | `LargeUpper.lean` |
 | Lemma 9.10 | (a) `class_two_pow_eq`, `numComponents_class_two_pow`; (b) `Nstar_eq_mul_add`; the set `R` is `oddCore (2 ^ J)` | `LargeJumps.lean` |
 | proof of Theorem 1.9(b) | `coreCount_le_Nstar`, `le_coreCount`, `coreCount_lsc`, `classCount_lsc` | `LargeJumps.lean` |
+| Theorem 1.11 | (a) `Nsqf_eq_one`, `Nsqf_eq_top`; (b) `Nsqf_eq_two_pow_mul`; (c) `Nsqf_le_two_pow`, `Nsqf_lt_top`, `two_pow_primeCounting_dvd`, `two_pow_primeCounting_le_Nsqf`; (d) `Nsqf_value_le_of_not_dvd` (the case of an exponent `-r` with `r > 1` is `Nsqf_le_of_not_dvd`) | `LargeSquarefree.lean` |
+| Corollary 1.12 | (a) `finite_Nsqf_values_not_dvd`, (b) `exists_odd_not_Nsqf_value`, (c) `Nsqf_values_density_zero` | `LargeSquarefree.lean` |
+| Theorem 1.13 | (a) `Ninf_eq_one`, `Ninf_eq_top`; (b) `Ninf_eq_two_pow_mul`; (c) `Ninf_le_two_pow`, `Ninf_lt_top`, `two_pow_infCount_dvd`, `two_pow_infCount_le_Ninf`; (d) `Ninf_value_le_of_not_dvd`; (e) `finite_Ninf_values_not_dvd`, `exists_odd_not_Ninf_value`, `Ninf_values_density_zero` | `LargeInfinitary.lean` |
+| Section 1, infinitary divisors | the definition is `IsInfDivisor` (with `infDivisors`, `infSigma`); `Λ_∞` is `infPrimes`, `I(n)` is `infFactors n` (`mem_infFactors`, `infFactors_subset`), `π_∞(Q)` is `infCount Q` (`infCount_eq_ncard`), `ℕ^∞_Q` is `infCore Q`; the inequality `π_∞(Q) ≥ π(Q)` is `primeCounting_le_infCount` | `LargeInfinitary.lean` |
+| Section 10, notation | `Φ_t(F)` is `binVal t F`, `V_Λ(t)` is `binRange Λ t`, `𝒩_Λ(t)` is `Nbin Λ t`, `π_Λ(Q)` is `binCount Λ Q` (`binCount_eq_ncard`), `Λ_{>Q}` is `binAbove Λ Q`; "distinct subset products" is `ProdInj Λ`, which passes to subsets by `ProdInj.mono` | `LargeBinary.lean` |
+| Theorem 10.1 | (a) `Nbin_eq_one`, `Nbin_eq_top`; (b) `Nbin_eq_two_pow_mul`; (c) `Nbin_le_two_pow`, `Nbin_lt_top`, `two_pow_binCount_dvd`, `two_pow_binCount_le_Nbin`; (d) `Nbin_value_le_of_not_dvd` (the case of an exponent `-r` with `r > 1` is `Nbin_le_of_not_dvd`) | `LargeBinary.lean` |
+| Corollary 10.2 | (a) `finite_Nbin_values_not_dvd`, (b) `exists_odd_not_Nbin_value`, (c) `Nbin_values_density_zero` (from `density_zero_of_finite_not_dvd`); the inequality `π_Λ(Q) ≥ π(Q)` is `primeCounting_le_binCount` | `LargeBinary.lean`, `LargeSquarefree.lean` |
+| Lemma 10.3 | (a) `sum_subProds`, (b) `mem_subProds_iff`; the set `D(F)` is `subProds F` | `LargeBinary.lean` |
+| Lemma 10.4 | (a) `binRange_eq_biUnion`, `exists_of_mem_bin_piece`; (b) `exists_binVal_class_sep` (from `sum_rpow_sep_aux`, `binVal_class_sep` and `exists_sep_const`) | `LargeBinary.lean` |
+| Lemma 10.5 | (a) `binVal_dense` (from `binVal_le_exp_sum`, `binVal_tail_small`, `binVal_dense_aux`); (b) `isPreconnected_closure_binRange_above` | `LargeBinary.lean` |
+| proof of Theorem 10.1 | (a) `zubSmall_dense_squarefree`, `numComponents_closure_eq_top`; (c) `exists_primes_above` (from `rpow_le_sum_primes_Ioc`), `Nbin_le_two_pow_of_forall`, `numComponents_biUnion_le_card`; finiteness is `exists_Nbin_eq` | `LargeBinary.lean`, `ZubSmall.lean`, `LargeSquarefree.lean`, `LargeUpper.lean` |
+| proof of Theorem 1.11 and of Corollary 1.12 | `prodInj_primes`, `binRange_primes`, `binRange_primes_above`, `Nbin_primes`, `Nbin_primes_above`, `binCount_primes` | `LargeBinary.lean`, `LargeInfinitary.lean` |
+| Section 10, infinitary divisors | the reformulation "`d ∣ n` and `I(d) ⊆ I(n)`" is `isInfDivisor_iff_infFactors_subset` | `LargeInfinitary.lean` |
+| Lemma 10.6 | (a) `prod_infFactors`, `infFactors_prod`, `prodInj_infPrimes` (from `factorization_prod_infPrimes`, `mem_iff_testBit_factorization_prod`); (b) `infDivisors_eq_subProds`, `infSigma_eq_prod`; (c) `posRange_infSigma`, `image_infCore` | `LargeInfinitary.lean` |
+| proof of Theorem 1.13 | `Ninf_eq_Nbin`, `NinfCore_eq_Nbin`, `prime_mem_infPrimes` | `LargeInfinitary.lean` |
+| instances of Theorems 1.11(c) and 1.13(c) quoted in Section 1, in Remarks 10.7 and 10.8 and in Question 11.6 | `N_sf(-r)` is even for `r ≥ 3` and divisible by 4 for `r ≥ 4`: `two_dvd_Nsqf`, `four_dvd_Nsqf`; the same for `𝒩^∞(-r)`, which is divisible by 8 for `r ≥ 5`: `two_dvd_Ninf`, `four_dvd_Ninf`, `eight_dvd_Ninf` (from `mem_infPrimes_of_le_four`, `infCount_of_le_four`) | `LargeSquarefree.lean`, `LargeInfinitary.lean` |
 
 The statements are formalized in the generality in which the paper uses them:
 
@@ -184,10 +303,36 @@ The statements are formalized in the generality in which the paper uses them:
   stated in Theorem 1.9(a) (`Nstar_lowerSemicontinuous`).  Lemma 9.5 is proved for real functions
   on an arbitrary type.
 
-Not formalized: Remarks 3.5, 5.2, 7.7, 8.4, 9.9 and 9.11, Section 6, Section 10, Figure 1, and the
-two columns of margins in Table 1 (the column `N` of that table is Theorem 1.3).  In particular the
-improved upper bound of Remark 9.9, the statements on the ordinary divisor function in
-Remark 9.11 and the decreases of `N*(-r)` reported in Section 10 are not formalized.
+* In Theorems 1.11, 1.13 and 10.1 and in Corollaries 1.12 and 10.2 the numbers of components are
+  elements of `ℕ∞`, `π(Q)` is `Nat.primeCounting Q`, and a value `m` is a natural number with
+  `Nsqf t = m` (respectively `Ninf t = m`, `Nbin Λ t = m`).  The density statements say that the
+  number of the `m < x` (`m ∈ Finset.range x`) that are values, divided by `x`, tends to `0`.
+* In Section 10 the set `Λ` is a set of natural numbers.  The hypothesis that `Λ` is a set of
+  integers greater than 1 with distinct subset products is expressed by `ProdInj Λ` together with
+  `∀ q ∈ Λ, 0 < q` (a set with `ProdInj` does not contain 1).  Theorem 10.1(a), the inequality
+  and the finiteness in Theorem 10.1(c), and Lemma 10.5 are proved for every set of natural
+  numbers (containing all primes, in the first two cases); Theorem 10.1(b) and Lemmas 10.3 and
+  10.4(b) are proved without the hypothesis on the primes.  The classes of Lemma 10.4 are indexed
+  by the subsets of `binLe Λ Q`, the finite set of the elements of `Λ` that are at most `Q`, and
+  Lemma 10.4(b) is proved for any two different finite sets `a ≠ b` in place of `T ≠ T'`, the
+  class of `F` being `F.filter (· ≤ Q)`.  In Lemma 10.5(b), "interval" is `IsPreconnected`.
+* Theorem 1.11 and Corollary 1.12 are formalized twice: directly in `LargeSquarefree.lean`, where
+  the upper bound is obtained from Theorem 2.3 applied to `sqfSigma (-r)`, and as the case of
+  Theorem 10.1 and Corollary 10.2 in which `Λ` is the set of all primes (`Nbin_primes`,
+  `Nbin_primes_above`, `binCount_primes`, `prodInj_primes`).  The paper gives the second proof.
+* In Lemma 10.6 and in Theorem 1.13 the positive integers are the natural numbers `n ≠ 0`.  The
+  infinitary divisors are defined by the binary digits of the exponents (`IsInfDivisor`, with
+  `Nat.testBit`); `infDivisors_eq_subProds` and `isInfDivisor_iff_infFactors_subset` relate this
+  definition to the factorization into the numbers `p^(2^j)`.
+
+Not formalized: Remarks 3.5, 5.2, 7.7, 8.4, 9.9, 9.11, 10.7, 10.8 and 10.9, Section 6, Section 11,
+Figure 1, and the two columns of margins in Table 1 (the column `N` of that table is Theorem 1.3).
+In particular the improved upper bound of Remark 9.9, the statements on the ordinary divisor
+function in Remark 9.11, the formula for `N*(-r)` in Remark 10.7, the numerical values of
+`Nsqf (-r)` and the refinement of Theorem 1.11(b) in Remark 10.8, the numerical values of
+`Ninf (-r)`, the identity `∏_{q ∈ Λ_∞} (1 + q^(-r)) = ζ(r)` and the description of the values of
+`σ^∞_t` at the integers that are not divisible by a `2^k`th power of a prime in Remark 10.9, and
+the decreases and the odd values of `N*(-r)` reported in Section 11 are not formalized.
 
 ## Files
 
@@ -207,7 +352,7 @@ Remark 9.11 and the decreases of `N*(-r)` reported in Section 10 are not formali
 | `ZubMighty.lean`, `ZubSixMighty.lean` | where the primes 5 and 7 are mighty (`five_not_mighty`, `five_mighty`, `seven_not_mighty`, `seven_mighty`) |
 | `ZubUpper.lean`, `ZubSixUpper.lean` | at most 3 components if 5 is not mighty; at most 5 if 7 is not mighty |
 | `ZubLower.lean`, `ZubSixLower.lean` | at least 5 components if 5 is mighty; at least 7 if 7 is mighty |
-| `ZubSmall.lean`, `ZubSixSmall.lean` | the exponents `t ≥ -1` |
+| `ZubSmall.lean`, `ZubSixSmall.lean` | the exponents `t ≥ -1` (the density statement for `-1 ≤ t < 0` is proved with squarefree arguments: `zubSmall_dense_squarefree`) |
 | `ZubMain.lean`, `ZubSixMain.lean` | the final statements on the numbers 4 and 6 |
 | `ZubTenData.lean`, `ZubTenBasic.lean` | tables of bounds for `q^(-5/2)` and `q^(-21/8)` over the primes `7 < q ≤ 2000`; bounds for the tails `T_P` from such tables (`ten_tail_ge`, `ten_tail_le`); `ten_tail_five_eq` |
 | `ZubTenMighty.lean` | where 5 is strongly mighty (`ten_not_strong`, `ten_strong`), and the two inequalities of Lemma 8.1(c) |
@@ -217,8 +362,11 @@ Remark 9.11 and the decreases of `N*(-r)` reported in Section 10 are not formali
 | `LargeTopology.lean` | components of a finite union of pairwise separated sets; invariance of the number of components under `x ↦ c x` |
 | `LargeLower.lean` | the tail estimate, the separation of the classes `{n : udivLe Q n = a}` for `r ≥ Q + 1`, the decomposition `usig_numComponents_eq_sum`, and the lower bounds for `N*(-r)` |
 | `LargeSemicont.lean` | lower semicontinuity of the number of components under uniform perturbations and in the exponent `r` |
-| `LargeUpper.lean` | more than `√(2n)` primes in `(n, 2n]` for `n ≥ 3042`; the upper bound `Nstar_le_prod_clog`; finiteness of `N*(-r)` |
+| `LargeUpper.lean` | more than `√(2n)` primes in `(n, 2n]` for `n ≥ 3042`; the estimate `rpow_le_sum_primes_Ioc`; the upper bound `Nstar_le_prod_clog`; finiteness of `N*(-r)` |
 | `LargeJumps.lean` | unitary divisors of coprime products; the classes `{1, 2^j}`; `Nstar_jump`; the relation with Defant's conjecture on unitary Zubrilina numbers |
+| `LargeSquarefree.lean` | squarefree arguments: the classes by the set of prime divisors `≤ Q`, the identity `Nsqf_eq_two_pow_mul`, the upper bound `Nsqf_le_two_pow` (the structure theorem for `sqfSigma`), the exponents `t ≥ -1`, and the statements on the set of values of `Nsqf` |
+| `LargeBinary.lean` | sets `Λ` of natural numbers whose finite subsets have pairwise different products: the sums over the subset products, the separation of the classes for `r ≥ Q + 1`, the identity `Nbin_eq_two_pow_mul`, the interval lemma `binVal_dense` and the upper bound `Nbin_le_two_pow`, the exponents `t ≥ -1`, the statements on the set of values of `Nbin Λ`, and the case of the set of all primes |
+| `LargeInfinitary.lean` | the infinitary divisor functions: the integers `p^(2^j)`, the factorization of an integer into distinct numbers of this form, infinitary divisors and the product formula `infSigma_eq_prod`, and the statements on `Ninf` |
 
 ## Checking
 
@@ -231,7 +379,7 @@ lake build           # about ten minutes
 lake env lean Audit.lean
 ```
 
-`Audit.lean` prints the axioms used by the main theorems (155 statements); each line should read
+`Audit.lean` prints the axioms used by the main theorems (269 statements); each line should read
 `depends on axioms: [propext, Classical.choice, Quot.sound]`.
 The development contains no `sorry`, no additional axioms and no `native_decide`: all the finite
 computations are evaluated by the Lean kernel.
@@ -253,8 +401,13 @@ in exact integer arithmetic.  The tables in `ZubTenData.lean` were generated by
 `../numerics/gen_ten.py`.  `../numerics/zubrilina.py` and `../numerics/ten.py` recompute
 (non-rigorously, with mpmath) the numbers quoted in Sections 7 and 8 of the paper and search the
 ten gaps for values by brute force.  `../numerics/decreases.py` produces the (non-rigorous)
-numbers on the decreases of `N*(-r)` for `4.6 < r ≤ 7.6` quoted in Section 10; its output is in
-`../numerics/decreases_scan.txt` and `../numerics/decreases_hp.txt`.
+numbers on the decreases and on the odd values of `N*(-r)` for `4.6 < r ≤ 7.6` quoted in
+Section 11; its output is in `../numerics/decreases_scan.txt`, `../numerics/decreases_hp.txt` and
+`../numerics/decreases_parity.txt`.  `../numerics/squarefree.py` produces the (non-rigorous)
+values of `Nsqf (-r)` quoted in Remark 10.8; its output is in `../numerics/squarefree_out.txt`.
+`../numerics/infinitary.py` produces the (non-rigorous) values of `Ninf (-r)` quoted in
+Remark 10.9, and compares the definition of the infinitary divisors by binary digits with the
+product formula for `n ≤ 2000`; its output is in `../numerics/infinitary_out.txt`.
 
 ## License
 

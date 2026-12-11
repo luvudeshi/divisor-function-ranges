@@ -1,15 +1,18 @@
-"""Decreases of N*(-r) for larger exponents (Section 10 of the paper).  Not rigorous.
+"""Decreases of N*(-r) for larger exponents (Section 11 of the paper).  Not rigorous.
 
   python decreases.py scan LO HI STEP    double precision: the decreases between consecutive points
                                          of the grid LO, LO+STEP, ..., HI, and the largest total
                                          decrease N*(-r) - N*(-s) over grid points r < s
+  python decreases.py parity LO HI STEP  double precision: how often N*(-r) is odd on the grid, and
+                                         the distribution of the exponent of 2 in N*(-r)
   python decreases.py values R1 R2 ...   N*(-r) with 80 significant digits (hpflat.py)
   python decreases.py events LO HI       80 digits: the changes of N*(-r) in [LO, HI], located by
                                          bisection down to a resolution of 1e-30
 
 The double-precision count follows fastflat.py, except that the tails are summed from the largest
 prime of the table downwards (this avoids cancellation for larger exponents) and that no labels
-are kept.  The outputs quoted in the paper are in decreases_scan.txt and decreases_hp.txt.
+are kept.  The outputs quoted in the paper are in decreases_scan.txt, decreases_hp.txt and
+decreases_parity.txt.
 """
 import math
 import sys
@@ -97,6 +100,33 @@ def scan(lo, hi, step):
           % (k, drops, best, time.time() - t0))
 
 
+def parity(lo, hi, step):
+    k = 0
+    odd = []
+    hist = {}
+    print("parity of N*(-r) on the grid [%g, %g] with step %g (double precision)" % (lo, hi, step))
+    while True:
+        r = lo + k * step
+        if r > hi + 1e-12:
+            break
+        c = count(r)
+        v = 0
+        while c % 2 ** (v + 1) == 0:
+            v += 1
+        hist[v] = hist.get(v, 0) + 1
+        if c % 2:
+            odd.append((r, c))
+        k += 1
+    print("%d points; N odd at %d of them" % (k, len(odd)))
+    print("number of points with 2^v exactly dividing N: "
+          + ", ".join("v=%d: %d" % (v, hist[v]) for v in sorted(hist)))
+    print("N divisible by 8 at %d points" % sum(n for v, n in hist.items() if v >= 3))
+    if odd:
+        shown = odd if len(odd) <= 12 else odd[:6] + odd[-6:]
+        print("odd values%s: " % ("" if len(odd) <= 12 else " (first and last six)")
+              + ", ".join("N = %d at r = %.4f" % (c, r) for (r, c) in shown))
+
+
 def values(rs):
     for r in rs:
         ivs, mighty = hpflat.flat(mpf(r))
@@ -120,6 +150,8 @@ if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     if mode == "scan":
         scan(float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]))
+    elif mode == "parity":
+        parity(float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]))
     elif mode == "values":
         values(sys.argv[2:])
     elif mode == "events":

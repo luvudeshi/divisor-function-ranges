@@ -21,6 +21,15 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\su}{\sigma^*}
 \newcommand{\Ns}{\mathcal{N}^*}
+\newcommand{\Nsf}{\mathcal{N}_{\mathrm{sf}}}
+\newcommand{\NsfQ}{\mathcal{N}_{\mathrm{sf},Q}}
+\newcommand{\Sq}{\mathcal{S}}
+\newcommand{\si}{\sigma^{\infty}}
+\newcommand{\Ni}{\mathcal{N}^{\infty}}
+\newcommand{\NiQ}{\mathcal{N}^{\infty}_{Q}}
+\newcommand{\Li}{\Lambda_{\infty}}
+\newcommand{\pii}{\pi_{\infty}}
+\newcommand{\NL}{\mathcal{N}_{\Lambda}}
 \newcommand{\cl}[1]{\overline{#1}}
 % The address of the repository with the Lean formalization.
 \newcommand{\repourl}{\url{https://github.com/luvudeshi/divisor-function-ranges}}
@@ -34,12 +43,12 @@
 \date{December 2026}
 
 \subjclass[2020]{Primary 11A25; Secondary 11B05, 11N64, 68V20}
-\keywords{divisor function, unitary divisor function, closure of the range, connected components, formal verification}
+\keywords{divisor function, unitary divisor function, infinitary divisors, closure of the range, connected components, formal verification}
 
 \begin{document}
 
 \begin{abstract}
-Let $C_r$ be the number of connected components of the closure of the range of the divisor function $\sigma_{-r}$, and let $\Ns(t)$ be the corresponding number for the unitary divisor function $\su_t$. Achenjang and Berger conjectured that $C_r$ is monotone in $r$, and Defant conjectured that $\Ns(-r)$ is monotonically increasing in $r$ for $r>1$. We disprove both conjectures by showing that $C_r$ and $\Ns(-r)$ both take the values $251$, $253$, $252$, $251$ at $r=4.3$, $4.31$, $\frac{95}{22}$, $4.32$, respectively. We also prove that $\Ns(t)$ is never equal to $4$, to $6$ or to $10$; to our knowledge, these are the first explicit examples of unitary Zubrilina numbers in the sense of Defant. Finally, we study large exponents. We prove explicit lower and upper bounds for $\Ns(-r)$, among them $\Ns(-r)\ge2^{\pi(r-1)}$, and we show that the function $r\mapsto\Ns(-r)$ is lower semicontinuous on $(1,\infty)$ and has arbitrarily large upward jumps. It follows that there are infinitely many unitary Zubrilina numbers, as conjectured by Defant, if the decreases of $\Ns(-r)$ are bounded; numerical computations suggest, however, that they are not, and the conjecture remains open. All the results have been formally verified in the Lean~4 proof assistant.
+Let $C_r$ be the number of connected components of the closure of the range of the divisor function $\sigma_{-r}$, and let $\Ns(t)$ be the corresponding number for the unitary divisor function $\su_t$. Achenjang and Berger conjectured that $C_r$ is monotone in $r$, and Defant conjectured that $\Ns(-r)$ is monotonically increasing in $r$ for $r>1$. We disprove both conjectures by showing that $C_r$ and $\Ns(-r)$ both take the values $251$, $253$, $252$, $251$ at $r=4.3$, $4.31$, $\frac{95}{22}$, $4.32$, respectively. We also prove that $\Ns(t)$ is never equal to $4$, to $6$ or to $10$; to our knowledge, these are the first explicit examples of unitary Zubrilina numbers in the sense of Defant. Finally, we study large exponents. We prove explicit lower and upper bounds for $\Ns(-r)$, among them $\Ns(-r)\ge2^{\pi(r-1)}$, and we show that the function $r\mapsto\Ns(-r)$ is lower semicontinuous on $(1,\infty)$ and has arbitrarily large upward jumps. It follows that there are infinitely many unitary Zubrilina numbers, as conjectured by Defant, if the decreases of $\Ns(-r)$ are bounded; numerical computations suggest, however, that they are not, and the conjecture remains open. We show that its analogue for squarefree arguments is true in a strong form: if $\Nsf(t)$ denotes the number of connected components of the closure of $\{\sigma_t(n):n\text{ squarefree}\}$, then $\Nsf(-r)$ is divisible by $2^{\pi(Q)}$ for every integer $Q\le r-1$, and the set of values of $\Nsf$ has natural density zero. We prove the same for the infinitary divisor functions of Cohen, with the integers of the form $p^{2^j}$ in place of the primes. All the results have been formally verified in the Lean~4 proof assistant.
 \end{abstract}
 
 \maketitle
@@ -177,6 +186,54 @@ Suppose that there is an integer $C\ge0$ such that $\Ns(-r)\le\Ns(-s)+C$ for all
 
 If Conjecture~\ref{conj:defant} were true, the hypothesis of Corollary~\ref{cor:dichotomy} would hold with $C=0$, and the infinitude of unitary Zubrilina numbers would follow at once from Theorem~\ref{thm:jumps}(b), because the values strictly between $\Ns(-r_0)$ and $\Ns(-r_0)+J$ would be skipped. The corollary shows that this argument survives as long as the decreases of $\Ns(-r)$ are bounded. We emphasize that it does not prove Defant's conjecture, which remains open, and that we do not know which of the statements (i) and (ii) are true. The decreases established in Theorem~\ref{thm:main} have size one, but the numerical computations reported in Section~\ref{sec:numerics} show much larger ones for larger exponents, for instance a total decrease of $48$ between $r=6.0828$ and $r=6.099$. They suggest that (ii) is true, so that the hypothesis of the corollary is presumably not satisfied.
 
+Our last results show that the phenomenon predicted by Defant's conjecture does occur, in a strong form, in two related situations: when the arguments are restricted to squarefree integers, and for the infinitary divisor functions of Cohen~\cite{Cohen}. We begin with squarefree arguments. If $n$ is squarefree, then every divisor of $n$ is unitary, so that
+\[\sigma_t(n)=\su_t(n)=\prod_{p\mid n}(1+p^{t}).\]
+Let $\Sq$ be the set of squarefree positive integers and, for an integer $Q\ge0$, let $\Sq_Q$ be the set of those $n\in\Sq$ all of whose prime factors are larger than $Q$. We denote by $\Nsf(t)$ and $\NsfQ(t)$ the numbers of connected components of $\cl{\su_t(\Sq)}$ and of $\cl{\su_t(\Sq_Q)}$, respectively. The set $\su_t(\Sq)$ is also the range of the multiplicative function $n\mapsto\prod_{p\mid n}(1+p^{t})$, which is the sum of $d^{t}$ over the squarefree divisors $d$ of $n$; for $t=-1$ this is the function $n\mapsto\psi(n)/n$, where $\psi$ is Dedekind's function.
+
+\begin{theorem}\label{thm:squarefree}
+The numbers $\Nsf(t)$ have the following properties.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item We have $\Nsf(t)=1$ for $-1\le t<0$ and $\Nsf(t)=\infty$ for $t\ge0$.
+\item Let $r>1$ be a real number and let $Q\ge0$ be an integer with $Q+1\le r$. Then
+\[\Nsf(-r)=2^{\pi(Q)}\cdot\NsfQ(-r).\]
+\item Let $r>1$ be a real number and let $P\ge3042$ be an integer with $4^r\le2P$. Then $\Nsf(-r)\le2^{\pi(P)}$. In particular, $\Nsf(-r)$ is finite for every $r>1$, and in the situation of \textup{(b)} it is a multiple of $2^{\pi(Q)}$ and at least $2^{\pi(Q)}$.
+\item Let $Q\ge0$ be an integer, and let $m$ be a positive integer that is not divisible by $2^{\pi(Q)}$. If $\Nsf(t)=m$ for some real number $t$, then $m\le2^{\pi(P)}$, where $P=\max\{3042,4^{Q+1}\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:squarefree}
+The set of the values of $\Nsf$ has the following properties.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item For every integer $k\ge0$ there are only finitely many positive integers $m$ that are not divisible by $2^k$ and satisfy $\Nsf(t)=m$ for some real number $t$. In particular, only finitely many odd numbers are values of $\Nsf$.
+\item For every positive integer $M$ there is an odd integer $m\ge M$ such that $\Nsf(t)\ne m$ for every real number $t$.
+\item The set of the positive integers that are values of $\Nsf$ has natural density zero: the number of positive integers $m<x$ such that $\Nsf(t)=m$ for some real number $t$ is $o(x)$ as $x\to\infty$.
+\end{enumerate}
+\end{corollary}
+
+Thus, if we call a positive integer $m$ a \emph{squarefree Zubrilina number} when $\Nsf(t)\ne m$ for every real number $t$, then there are infinitely many squarefree Zubrilina numbers, and they form a set of natural density one. In other words, the analogue of Defant's conjecture holds for squarefree arguments, together with the analogue of the density statement of Question~\ref{q:ten}. Numerically, the first values of $\Nsf(-r)$ are $1$, $2$, $4$, $8$, $16$, $48$, $64$, $192$, $448$, $512$ and $1536$ (Remark~\ref{rem:sfnumerics}).
+
+The infinitary divisors of a positive integer were introduced by Cohen~\cite{Cohen}; see also~\cite{CohenHagis}. They can be described as follows. For a prime $p$ and $n\in\N$ let $v_p(n)$ be the exponent of $p$ in the prime factorization of $n$. A divisor $d$ of $n$ is an \emph{infinitary divisor} of $n$ if, for every prime $p$, every power of $2$ that occurs in the binary expansion of $v_p(d)$ also occurs in the binary expansion of $v_p(n)$. The \emph{infinitary divisor function} is $\si_c(n)=\sum d^{c}$, the sum being over the infinitary divisors $d$ of $n$. Let $\Li$ be the set of the integers of the form $p^{2^j}$, where $p$ is a prime and $j\ge0$ is an integer,
+\[\Li=\{2,3,4,5,7,9,11,13,16,17,19,23,25,\dots\},\]
+and for $n\in\N$ let $I(n)$ be the set of the numbers $p^{2^j}\in\Li$ for which $2^j$ occurs in the binary expansion of $v_p(n)$. Every $n\in\N$ is the product of the elements of $I(n)$, and it is a product of distinct elements of $\Li$ in no other way; the infinitary divisors of $n$ are the products of the subsets of $I(n)$, and
+\[\si_t(n)=\prod_{q\in I(n)}(1+q^{t})\]
+(Lemma~\ref{lem:infinitary}). Thus the elements of $\Li$, which form the sequence A050376 of~\cite{OEIS}, play the role that the primes play for squarefree integers. Let $\pii(x)$ be the number of elements of $\Li$ not exceeding $x$, let $\N^\infty_Q$ be the set of those $n\in\N$ for which every element of $I(n)$ is larger than $Q$, and let $\Ni(t)$ and $\NiQ(t)$ denote the numbers of connected components of $\cl{\si_t(\N)}$ and of $\cl{\si_t(\N^\infty_Q)}$, respectively.
+
+\begin{theorem}\label{thm:infinitary}
+The numbers $\Ni(t)$ have the following properties.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item We have $\Ni(t)=1$ for $-1\le t<0$ and $\Ni(t)=\infty$ for $t\ge0$.
+\item Let $r>1$ be a real number and let $Q\ge0$ be an integer with $Q+1\le r$. Then
+\[\Ni(-r)=2^{\pii(Q)}\cdot\NiQ(-r).\]
+\item Let $r>1$ be a real number and let $P\ge3042$ be an integer with $4^r\le2P$. Then $\Ni(-r)\le2^{\pii(P)}$. In particular, $\Ni(-r)$ is finite for every $r>1$, and in the situation of \textup{(b)} it is a multiple of $2^{\pii(Q)}$ and at least $2^{\pii(Q)}$.
+\item Let $Q\ge0$ be an integer, and let $m$ be a positive integer that is not divisible by $2^{\pii(Q)}$. If $\Ni(t)=m$ for some real number $t$, then $m\le2^{\pii(P)}$, where $P=\max\{3042,4^{Q+1}\}$.
+\item The three assertions of Corollary~\ref{cor:squarefree} hold for $\Ni$ in place of $\Nsf$. In particular, there are arbitrarily large odd integers $m$ such that $\Ni(t)\ne m$ for every real number $t$, and the set of the positive integers that are values of $\Ni$ has natural density zero.
+\end{enumerate}
+\end{theorem}
+
+Thus the analogue of Defant's conjecture also holds for the infinitary divisor functions: the positive integers $m$ with $\Ni(t)\ne m$ for every real number $t$ form a set of natural density one. Since $\Li$ contains all primes, we have $\pii(Q)\ge\pi(Q)$; for instance, $2$, $3$ and $4$ are the elements of $\Li$ not exceeding $4$, so that $\Ni(-r)$ is divisible by $8$ for $r\ge5$. Numerically, the first values of $\Ni(-r)$ are $1$, $2$, $4$, $12$, $16$, $32$, $64$, $128$, $256$ and $768$ (Remark~\ref{rem:infnumerics}). Theorems~\ref{thm:squarefree} and~\ref{thm:infinitary} are two cases of one statement, Theorem~\ref{thm:binary}, on the sets of the products $\prod_{q\in F}(1+q^{t})$, where $F$ runs over the finite subsets of a set $\Lambda$ of integers greater than $1$ that contains all primes and whose finite subsets have pairwise different products: $\Lambda$ is the set of all primes in the first case and the set $\Li$ in the second one.
+
+The reason for part~(b) of Theorems~\ref{thm:squarefree} and~\ref{thm:infinitary} is a symmetry. For $r\ge Q+1$ the closure $\cl{\su_{-r}(\Sq)}$ consists of $2^{\pi(Q)}$ pairwise separated pieces, one for each set of primes not exceeding $Q$, and all of them are scaled copies of the single set $\cl{\su_{-r}(\Sq_Q)}$. In the same way, $\cl{\si_{-r}(\N)}$ consists of $2^{\pii(Q)}$ pairwise separated scaled copies of $\cl{\si_{-r}(\N^\infty_Q)}$, one for each set of elements of $\Li$ not exceeding $Q$. For $\su_{-r}$ on all of $\N$, the pieces of Theorem~\ref{thm:decomp} are not scaled copies of one another (Remark~\ref{rem:obstruction}), and no divisibility of this kind holds: the values $251$ and $253$ of Theorem~\ref{thm:main} are odd, and odd values keep occurring for larger exponents in our computations (Section~\ref{sec:numerics}). We have not been able to prove or to disprove Defant's conjecture on the infinitude of unitary Zubrilina numbers, which remains open. We note that the functions $r\mapsto\Nsf(-r)$ and $r\mapsto\Ni(-r)$ are, numerically, not monotone either, and that they have large decreases (Remarks~\ref{rem:sfnumerics} and~\ref{rem:infnumerics}). Thus Corollary~\ref{cor:squarefree} is an instance in which almost all integers are skipped although the analogue of the hypothesis of Corollary~\ref{cor:dichotomy} presumably fails: what matters is the divisibility of the values, not the monotonicity of the function.
+
 Let us indicate why monotonicity fails. Since $\su_{-r}(n)=\prod_{p^e\,\|\,n}(1+p^{-er})$, the position of $\su_{-r}(n)$ is governed, to first order, by the sum of the numbers $q^{-r}$ over the prime powers $q$ exactly dividing $n$. For $r$ near $4.3$ the two numbers
 \[8^{-r}\qquad\text{and}\qquad 9^{-r}+11^{-r}+13^{-r}+16^{-r}\]
 are close to each other: at $r=4.31$ they are $1.2814\cdot10^{-4}$ and $1.3188\cdot10^{-4}$, and their difference $3.74\cdot10^{-6}$ is comparable to the total contribution $3.54\cdot10^{-6}$ of the terms that can still be added on the side of $8^{-r}$, namely $27^{-r}$, $49^{-r}$ and the numbers $q^{-r}$ for the primes $q>19$. Moreover, $8^{-r}$ decays more slowly than every term of the sum on the right. Consequently, as $r$ grows, the values $\su_{-r}(n)$ with $2^3\,\|\,n$ move to the right relative to the values $\su_{-r}(n)$ with $2^4\,\|\,n$, $3^2\,\|\,n$, $11\,\|\,n$ and $13\,\|\,n$. This drift closes gaps in front of clusters of values of the first kind, and opens gaps behind them. Two gaps open between $r=4.3$ and $r=4.31$, one gap closes between $r=4.31$ and $r=\frac{95}{22}$, and another one closes between $r=\frac{95}{22}$ and $r=4.32$; a detailed description is given in Section~\ref{sec:anatomy}.
@@ -191,7 +248,7 @@ Theorem~\ref{thm:main} contradicts two published conjectures, and its proof rest
 \end{center}
 together with the programs used for the numerical experiments and a list relating the formal statements to the statements of this paper. The remarks, the margins in the last two columns of Table~\ref{tab:results}, the discussion in Section~\ref{sec:anatomy} and the observations in Section~\ref{sec:numerics} are not part of the formalization.
 
-The paper is organized as follows. Section~\ref{sec:structure} contains the structure theorem. Section~\ref{sec:divisor} verifies its hypotheses for the two divisor functions, and Section~\ref{sec:primes} deals with large primes. Section~\ref{sec:count} describes the certified count of components and proves Theorem~\ref{thm:main}. Section~\ref{sec:anatomy} describes the gaps that open and close. Section~\ref{sec:four} proves Theorem~\ref{thm:five}, and Section~\ref{sec:ten} proves Theorems~\ref{thm:ten} and~\ref{thm:four}. Section~\ref{sec:large} deals with large exponents and proves Theorems~\ref{thm:bounds} and~\ref{thm:jumps} and Corollary~\ref{cor:dichotomy}; it uses the structure theorem only for the upper bound, and can be read independently of Sections~\ref{sec:count}--\ref{sec:ten}. Section~\ref{sec:numerics} reports numerical observations and poses some questions.
+The paper is organized as follows. Section~\ref{sec:structure} contains the structure theorem. Section~\ref{sec:divisor} verifies its hypotheses for the two divisor functions, and Section~\ref{sec:primes} deals with large primes. Section~\ref{sec:count} describes the certified count of components and proves Theorem~\ref{thm:main}. Section~\ref{sec:anatomy} describes the gaps that open and close. Section~\ref{sec:four} proves Theorem~\ref{thm:five}, and Section~\ref{sec:ten} proves Theorems~\ref{thm:ten} and~\ref{thm:four}. Section~\ref{sec:large} deals with large exponents and proves Theorems~\ref{thm:bounds} and~\ref{thm:jumps} and Corollary~\ref{cor:dichotomy}; it uses the structure theorem only for the upper bound, and can be read independently of Sections~\ref{sec:count}--\ref{sec:ten}. Section~\ref{sec:squarefree} treats squarefree arguments and infinitary divisors and proves Theorems~\ref{thm:squarefree} and~\ref{thm:infinitary} and Corollary~\ref{cor:squarefree}; it uses Lemmas~\ref{lem:tailsum} and~\ref{lem:union} and Proposition~\ref{prop:sqrtprimes} of Section~\ref{sec:large}. Section~\ref{sec:numerics} reports numerical observations and poses some questions.
 
 \section{A structure theorem}\label{sec:structure}
 
@@ -320,7 +377,7 @@ so $\prod_{X<k\le N}k^4/(k^4-1)\le(1+X^{-3})/(1+N^{-3})\le1+X^{-3}$. The second 
 \end{proof}
 
 \begin{remark}\label{rem:finite}
-The hypotheses of Theorem~\ref{thm:structure} can be satisfied for every $r>1$. Indeed, the number of primes in $(q,2q]$ tends to infinity with $q$, so there is $P$ such that~\eqref{eq:dense} holds for all primes $q>P$, with $q_1,\dots,q_k$ the primes in $(q,2q]$; and since $T_P>1$ while $w_A/w_{A+1}\to1$ and $g_{A+1}/g_A\to1$ as $A\to\infty$, the conditions~\eqref{eq:umerge} and~\eqref{eq:omerge} hold for suitable cutoffs $A$. Thus Theorem~\ref{thm:structure} shows that $\cl{\su_{-r}(\N)}$ is a finite union of closed intervals for every $r>1$, which is the analogue for unitary divisor functions of Sanna's theorem~\cite{Sanna}; for $\sigma_{-r}$ the resulting description is a variant of Sanna's algorithm. An explicit bound for the number of intervals in the unitary case is given in Theorem~\ref{thm:bounds}(b). Apart from that theorem, we only use the cases $P=19$ and $4\le r\le\frac{108}{25}$ (in Section~\ref{sec:count}) and, for $\su_{-r}$, the cases $P\in\{3,5\}$ and $1<r\le\frac{49}{20}$ (in Section~\ref{sec:four}) and the case $P=7$ and $1<r\le\frac{21}8$ (in Section~\ref{sec:ten}).
+The hypotheses of Theorem~\ref{thm:structure} can be satisfied for every $r>1$. Indeed, the number of primes in $(q,2q]$ tends to infinity with $q$, so there is $P$ such that~\eqref{eq:dense} holds for all primes $q>P$, with $q_1,\dots,q_k$ the primes in $(q,2q]$; and since $T_P>1$ while $w_A/w_{A+1}\to1$ and $g_{A+1}/g_A\to1$ as $A\to\infty$, the conditions~\eqref{eq:umerge} and~\eqref{eq:omerge} hold for suitable cutoffs $A$. Thus Theorem~\ref{thm:structure} shows that $\cl{\su_{-r}(\N)}$ is a finite union of closed intervals for every $r>1$, which is the analogue for unitary divisor functions of Sanna's theorem~\cite{Sanna}; for $\sigma_{-r}$ the resulting description is a variant of Sanna's algorithm. An explicit bound for the number of intervals in the unitary case is given in Theorem~\ref{thm:bounds}(b). Apart from that theorem and from Theorem~\ref{thm:squarefree}(c), where the structure theorem is applied to a third function, we only use the cases $P=19$ and $4\le r\le\frac{108}{25}$ (in Section~\ref{sec:count}) and, for $\su_{-r}$, the cases $P\in\{3,5\}$ and $1<r\le\frac{49}{20}$ (in Section~\ref{sec:four}) and the case $P=7$ and $1<r\le\frac{21}8$ (in Section~\ref{sec:ten}).
 \end{remark}
 
 \section{Primes in \texorpdfstring{$(n,2n]$}{(n,2n]} and large primes}\label{sec:primes}
@@ -952,6 +1009,163 @@ Let $C$ be as in the statement and let $M\in\N$. We apply Theorem~\ref{thm:jumps
 The arguments of this section apply, with the set of all divisors of $n$ in place of $U(n)$, to the ordinary divisor function $\sigma_{-r}$; we have not formalized this. Lemma~\ref{lem:sep} and Theorem~\ref{thm:decomp} carry over without change. The resulting lower bound for $C_r$ is the number of divisors of the least common multiple of $1,\dots,Q$ when $r\ge Q+1$, which contains the bound $C_r\ge2^{\pi(r-1)}$ of Achenjang and Berger; as we said, their proof is the model for ours. Lemma~\ref{lem:zeta} and Proposition~\ref{prop:lsc} carry over as well, and $C_r$ is finite by Sanna's theorem, so that $r\mapsto C_r$ is lower semicontinuous on $(1,\infty)$. In the proof of Theorem~\ref{thm:jumps}(b) one uses the $J$ classes of the integers $n$ whose divisors not exceeding $Q=2^J$ are exactly $1,2,\dots,2^j$, where $0\le j<J$; they consist of the numbers $2^jm$, where $m$ runs over the integers all of whose prime factors exceed $Q$. Hence $C_r$ also has arbitrarily large upward jumps, and the analogue of Corollary~\ref{cor:dichotomy} holds for the values that $C_r$ does not take.
 \end{remark}
 
+\section{Squarefree arguments and infinitary divisors}\label{sec:squarefree}
+
+In this section we prove Theorems~\ref{thm:squarefree} and~\ref{thm:infinitary} and Corollary~\ref{cor:squarefree}. The two theorems are instances of one statement on products of numbers of the form $1+q^{t}$, Theorem~\ref{thm:binary} below, which we prove first. We keep the notation $\nu$ and $\tau_q$ of Section~\ref{sec:large}.
+
+Let $\Lambda$ be a set of integers greater than $1$. We say that $\Lambda$ has \emph{distinct subset products} if $\prod_{q\in F}q\ne\prod_{q\in F'}q$ for any two different finite subsets $F$ and $F'$ of $\Lambda$. For a finite set $F$ of positive integers and a real number $t$ we put
+\[\Phi_t(F)=\prod_{q\in F}(1+q^{t}),\]
+so that $\Phi_t(\emptyset)=1$ and $\Phi_t(F)\ge1$, and we let
+\[V_\Lambda(t)=\{\Phi_t(F):F\text{ is a finite subset of }\Lambda\},\qquad\NL(t)=\nu\bigl(\cl{V_\Lambda(t)}\bigr).\]
+For a real number $x$ we denote by $\pi_\Lambda(x)$ the number of elements of $\Lambda$ not exceeding $x$, and for an integer $Q\ge0$ we put $\Lambda_{>Q}=\{q\in\Lambda:q>Q\}$. If $\Lambda$ has distinct subset products, then so has each of its subsets.
+
+\begin{theorem}\label{thm:binary}
+Let $\Lambda$ be a set of integers greater than $1$ that has distinct subset products and contains all primes.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item We have $\NL(t)=1$ for $-1\le t<0$ and $\NL(t)=\infty$ for $t\ge0$.
+\item Let $r>1$ be a real number and let $Q\ge0$ be an integer with $Q+1\le r$. Then
+\[\NL(-r)=2^{\pi_\Lambda(Q)}\cdot\mathcal{N}_{\Lambda_{>Q}}(-r).\]
+\item Let $r>1$ be a real number and let $P\ge3042$ be an integer with $4^r\le2P$. Then $\NL(-r)\le2^{\pi_\Lambda(P)}$. In particular, $\NL(-r)$ is finite for every $r>1$, and in the situation of \textup{(b)} it is a multiple of $2^{\pi_\Lambda(Q)}$ and at least $2^{\pi_\Lambda(Q)}$.
+\item Let $Q\ge0$ be an integer, and let $m$ be a positive integer that is not divisible by $2^{\pi_\Lambda(Q)}$. If $\NL(t)=m$ for some real number $t$, then $m\le2^{\pi_\Lambda(P)}$, where $P=\max\{3042,4^{Q+1}\}$.
+\end{enumerate}
+Part~\textup{(b)} holds for every set $\Lambda$ of integers greater than $1$ that has distinct subset products.
+\end{theorem}
+
+\begin{corollary}\label{cor:binary}
+Let $\Lambda$ be as in Theorem~\ref{thm:binary}.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item For every integer $k\ge0$ there are only finitely many positive integers $m$ that are not divisible by $2^k$ and satisfy $\NL(t)=m$ for some real number $t$.
+\item For every positive integer $M$ there is an odd integer $m\ge M$ such that $\NL(t)\ne m$ for every real number $t$.
+\item The number of positive integers $m<x$ such that $\NL(t)=m$ for some real number $t$ is $o(x)$ as $x\to\infty$.
+\end{enumerate}
+\end{corollary}
+
+The proof of Theorem~\ref{thm:binary}(b) follows the proof of Theorem~\ref{thm:decomp}, and the proof of part~(c) follows the proof of Lemma~\ref{lem:rough}; in both cases the argument becomes simpler, because every element of $\Lambda$ contributes one of only two factors, $1$ or $1+q^{t}$. We need three lemmas. The first one shows that the numbers $\Phi_t(F)$ are sums of the kind considered in Section~\ref{sec:large}.
+
+\begin{lemma}\label{lem:subprod}
+Suppose that $\Lambda$ has distinct subset products. Let $F$ be a finite subset of $\Lambda$, and let $D(F)$ be the set of the integers $\prod_{q\in E}q$, where $E$ runs over the subsets of $F$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item For every real number $t$ we have $\sum_{d\in D(F)}d^{t}=\Phi_t(F)$.
+\item An element of $\Lambda$ belongs to $D(F)$ if and only if it belongs to $F$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Expanding the product, we obtain $\Phi_t(F)=\sum_{E\subseteq F}\bigl(\prod_{q\in E}q\bigr)^{t}$, and the integers $\prod_{q\in E}q$ with $E\subseteq F$ are pairwise different by the hypothesis on $\Lambda$.
+
+(b) If $q\in F$, then $q$ is the product over the set $E=\{q\}$. Conversely, let $q\in\Lambda$ be equal to $\prod_{q'\in E}q'$ for some $E\subseteq F$. Then $E$ and $\{q\}$ are finite subsets of $\Lambda$ with the same product, so that $E=\{q\}$ and $q\in F$.
+\end{proof}
+
+\begin{lemma}\label{lem:binclasses}
+Let $Q\ge0$ be an integer.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item For every real number $t$, the set $V_\Lambda(t)$ is the union of the sets
+\[\Phi_t(T)\cdot V_{\Lambda_{>Q}}(t)=\{\Phi_t(T)\,x:x\in V_{\Lambda_{>Q}}(t)\},\]
+where $T$ runs over the $2^{\pi_\Lambda(Q)}$ subsets of $\Lambda\cap[1,Q]$, and every element of $\Phi_t(T)\cdot V_{\Lambda_{>Q}}(t)$ is of the form $\Phi_t(F)$ for some finite subset $F$ of $\Lambda$ with $F\cap[1,Q]=T$.
+\item Suppose that $\Lambda$ has distinct subset products, and let $r>1$ be a real number with $Q+1\le r$. There is $\delta>0$ such that for any two different subsets $T$ and $T'$ of $\Lambda\cap[1,Q]$ one of the following holds: either $\Phi_{-r}(F)+\delta\le\Phi_{-r}(F')$ for all finite subsets $F$ and $F'$ of $\Lambda$ with $F\cap[1,Q]=T$ and $F'\cap[1,Q]=T'$, or $\Phi_{-r}(F')+\delta\le\Phi_{-r}(F)$ for all such $F$ and $F'$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) A finite subset $F$ of $\Lambda$ is the disjoint union of the set $T=F\cap[1,Q]$, which is a subset of $\Lambda\cap[1,Q]$, and of the set $G=F\setminus T$, which is a finite subset of $\Lambda_{>Q}$; hence $\Phi_t(F)=\Phi_t(T)\,\Phi_t(G)$. Conversely, if $T\subseteq\Lambda\cap[1,Q]$ and $G$ is a finite subset of $\Lambda_{>Q}$, then $F=T\cup G$ is a finite subset of $\Lambda$ with $F\cap[1,Q]=T$ and $\Phi_t(F)=\Phi_t(T)\,\Phi_t(G)$.
+
+(b) We may assume $Q\ge1$. By Lemma~\ref{lem:tailsum} the number $\delta=\min\{q^{-r}-\tau_q:1\le q\le Q\}$ is positive. Let $T\ne T'$, and let $q$ be the smallest element of the symmetric difference of $T$ and $T'$; by symmetry we may assume that $q\in T'$. Let $F$ and $F'$ be as in the statement. Then $q\in F'$ and $q\notin F$, so that $q\in D(F')\setminus D(F)$ by Lemma~\ref{lem:subprod}(b). We claim that every element of $D(F)\setminus D(F')$ is larger than $q$. Indeed, let $e=\prod_{q'\in E}q'$ with $E\subseteq F$ and $e\le q$. Every element of $E$ divides $e$; hence it is at most $q\le Q$ and belongs to $T$. We have $e\ne q$, because $q\notin D(F)$. Thus $e<q$, and the elements of $E$ are smaller than $q$. They do not belong to the symmetric difference of $T$ and $T'$, so that $E\subseteq T'\subseteq F'$ and $e\in D(F')$. This proves the claim. By Lemma~\ref{lem:subprod}(a) and Lemma~\ref{lem:tailsum},
+\[\Phi_{-r}(F')-\Phi_{-r}(F)=\sum_{e\in D(F')\setminus D(F)}e^{-r}-\sum_{e\in D(F)\setminus D(F')}e^{-r}\ \ge\ q^{-r}-\tau_q\ \ge\ \delta.\qedhere\]
+\end{proof}
+
+\begin{lemma}\label{lem:bininterval}
+Let $r>1$ be a real number and let $P\ge0$ be an integer. Suppose that for every $q\in\Lambda$ with $q>P$ there is a finite set $H$ of elements of $\Lambda$ larger than $q$ such that $1+q^{-r}\le\Phi_{-r}(H)$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item Let $v\ge1$ and $\rho>1$ be real numbers, and suppose that $v\le\Phi_{-r}(G_0)$ for some finite subset $G_0$ of $\Lambda_{>P}$. Then there is a finite subset $G$ of $\Lambda_{>P}$ such that $\Phi_{-r}(G)\le v\le\rho\,\Phi_{-r}(G)$.
+\item The set $\cl{V_{\Lambda_{>P}}(-r)}$ is an interval.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If $G$ is a finite set of integers larger than $M$, then $\Phi_{-r}(G)\le\exp\bigl(\sum_{q\in G}q^{-r}\bigr)\le\exp(\tau_M)$ by Lemma~\ref{lem:tailsum}, and $\tau_M\to0$ as $M\to\infty$. Hence there is an integer $M\ge P$ such that $\Phi_{-r}(G)\le\rho$ for every finite set $G$ of integers larger than $M$. We prove, by downward induction on $k\in\{P,\dots,M\}$, the following claim: if $v\ge1$ and $v\le\Phi_{-r}(G_0)$ for some finite subset $G_0$ of $\Lambda_{>k}$, then there is a finite subset $G$ of $\Lambda_{>k}$ with $\Phi_{-r}(G)\le v\le\rho\,\Phi_{-r}(G)$. For $k=M$ we take $G=\emptyset$, because $1\le v\le\Phi_{-r}(G_0)\le\rho$. Let $P\le k<M$, put $q=k+1$, and assume the claim for $q$. Let $v$ and $G_0\subseteq\Lambda_{>k}$ be as in the claim for $k$. If $q\notin G_0$, then $G_0\subseteq\Lambda_{>q}$, and the claim for $q$ provides a set $G\subseteq\Lambda_{>q}\subseteq\Lambda_{>k}$ with the required properties. Let $q\in G_0$. Then $q\in\Lambda$ and $q>P$, and we choose $H$ as in the hypothesis. If $v<1+q^{-r}$, then $v\le\Phi_{-r}(H)$ and $H\subseteq\Lambda_{>q}$, so that the claim for $q$ applies again. If $v\ge1+q^{-r}$, we put $v'=v/(1+q^{-r})$. Then $v'\ge1$ and $v'\le\Phi_{-r}(G_0\setminus\{q\})$, where $G_0\setminus\{q\}\subseteq\Lambda_{>q}$. By the claim for $q$ there is a finite set $G'\subseteq\Lambda_{>q}$ with $\Phi_{-r}(G')\le v'\le\rho\,\Phi_{-r}(G')$, and the set $G=G'\cup\{q\}\subseteq\Lambda_{>k}$ satisfies $\Phi_{-r}(G)=(1+q^{-r})\,\Phi_{-r}(G')$, so that $\Phi_{-r}(G)\le v\le\rho\,\Phi_{-r}(G)$. The claim for $k=P$ is the assertion.
+
+(b) Let $X=\cl{V_{\Lambda_{>P}}(-r)}$, and let $x\le z<y$ be real numbers with $x,y\in X$; we have to show that $z\in X$. We have $z\ge x\ge1$, because $X\subseteq[1,\infty)$, and since $y\in X$ and $z<y$, there is a finite subset $G_0$ of $\Lambda_{>P}$ with $z\le\Phi_{-r}(G_0)$. Let $\varepsilon>0$. By (a), applied with $v=z$ and $\rho=1+\varepsilon/z$, there is a finite subset $G$ of $\Lambda_{>P}$ with $0\le z-\Phi_{-r}(G)\le(\rho-1)\,\Phi_{-r}(G)\le(\rho-1)\,z=\varepsilon$. Hence $z\in X$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:binary}]
+(a) Let $-1\le t<0$. As in the proof of Theorem~\ref{thm:four}, the series $\sum_pp^{t}$ over the primes diverges while $p^{t}\to0$, so that the products $\Phi_t(F)$ over finite sets $F$ of large primes approximate every $v\ge1$. These products belong to $V_\Lambda(t)$, and $V_\Lambda(t)\subseteq[1,\infty)$. Hence $\cl{V_\Lambda(t)}=[1,\infty)$ and $\NL(t)=1$. Let $t\ge0$. The set $V_\Lambda(t)$ is not bounded, because $\Phi_t(F)\ge2^{|F|}$ for all finite subsets $F$ of the infinite set $\Lambda$, and it has only finitely many elements below every bound: for $t>0$ this follows from the inequality $\Phi_t(F)\ge1+q^{t}$ for $q\in F$, by which only finitely many sets $F$ have a value $\Phi_t(F)$ below a given bound, and for $t=0$ from the fact that all values are powers of $2$. A subset $X$ of $\R$ with these two properties is closed, and between any two of its points there is a point that does not belong to $X$; hence the connected components of $X$ are its points, and $\nu(X)=\infty$.
+
+(b) Here we only use that $\Lambda$ has distinct subset products. Let $\delta$ be as in Lemma~\ref{lem:binclasses}(b), and for $T\subseteq\Lambda\cap[1,Q]$ let $K_T$ be the closure of the set $\Phi_{-r}(T)\cdot V_{\Lambda_{>Q}}(-r)$. By Lemma~\ref{lem:binclasses}(a), the set $\cl{V_\Lambda(-r)}$ is the union of the sets $K_T$. Let $T\ne T'$. By Lemma~\ref{lem:binclasses}, and since inequalities of this form pass to the closures, either $x+\delta\le y$ for all $x\in K_T$ and $y\in K_{T'}$, or $y+\delta\le x$ for all such $x$ and $y$. Hence $\NL(-r)=\sum_T\nu(K_T)$ by Lemma~\ref{lem:union}. Finally, $K_T$ is the image of $\cl{V_{\Lambda_{>Q}}(-r)}$ under the homeomorphism $x\mapsto\Phi_{-r}(T)\,x$ of $\R$, so that $\nu(K_T)=\mathcal{N}_{\Lambda_{>Q}}(-r)$ for each of the $2^{\pi_\Lambda(Q)}$ sets $T$.
+
+(c) Let $q\in\Lambda$ with $q>P$, and let $q_1<\dots<q_k$ be the primes in $(q,2q]$. As in the proof of Theorem~\ref{thm:bounds}(b), Proposition~\ref{prop:sqrtprimes} and the inequality $2q>2P\ge4^r$ give $\sum_iq_i^{-r}>q^{-r}$, and therefore
+\[1+q^{-r}\ \le\ 1+\sum_{i=1}^kq_i^{-r}\ \le\ \prod_{i=1}^k(1+q_i^{-r})=\Phi_{-r}(\{q_1,\dots,q_k\}).\]
+Since $\Lambda$ contains all primes, the hypothesis of Lemma~\ref{lem:bininterval} is satisfied, and $\cl{V_{\Lambda_{>P}}(-r)}$ is an interval. By Lemma~\ref{lem:binclasses}(a), applied with $P$ in place of $Q$, the set $\cl{V_\Lambda(-r)}$ is the union of the images of this interval under the $2^{\pi_\Lambda(P)}$ maps $x\mapsto\Phi_{-r}(T)\,x$, where $T\subseteq\Lambda\cap[1,P]$; since a union of $N$ intervals has at most $N$ connected components, we obtain $\NL(-r)\le2^{\pi_\Lambda(P)}$. For every $r>1$ there is an integer $P$ as in the statement, so that $\NL(-r)$ is finite. Finally, in the situation of (b) we have $\mathcal{N}_{\Lambda_{>Q}}(-r)\ge1$, because $1\in V_{\Lambda_{>Q}}(-r)$, and $\mathcal{N}_{\Lambda_{>Q}}(-r)$ is finite, because $\NL(-r)$ is; hence $\NL(-r)$ is a multiple of $2^{\pi_\Lambda(Q)}$ and at least $2^{\pi_\Lambda(Q)}$.
+
+(d) Let $\NL(t)=m$. By (a) we have $t<0$, and if $t\ge-1$, then $m=1\le2^{\pi_\Lambda(P)}$. Let $t=-r$ with $r>1$. Since $2^{\pi_\Lambda(Q)}$ does not divide $m$, part (c) shows that $r<Q+1$. Then $4^r<4^{Q+1}\le2P$, and (c) gives $m\le2^{\pi_\Lambda(P)}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:binary}]
+(a) Since $\Lambda$ contains all primes, we have $\pi_\Lambda(Q)\ge\pi(Q)$ for every $Q$, and we can choose $Q$ with $\pi_\Lambda(Q)\ge k$. A positive integer that is not divisible by $2^k$ is not divisible by $2^{\pi_\Lambda(Q)}$, and by Theorem~\ref{thm:binary}(d) the values of $\NL$ with this property are bounded.
+
+(b) By (a) with $k=1$ there is a bound $B$ for the odd values of $\NL$, and every odd integer $m>\max\{B,M\}$ has the required property.
+
+(c) Let $k\ge0$, and let $E_k$ be the finite set of the values of $\NL$ that are not divisible by $2^k$. Every other value of $\NL$ is a multiple of $2^k$, so that the number of the values below $x$ is at most $|E_k|+x/2^k+1$. Hence the upper density of the set of values is at most $2^{-k}$, for every $k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:squarefree} and of Corollary~\ref{cor:squarefree}]
+Let $\Lambda$ be the set of all primes. It has distinct subset products, because the factorization of a positive integer into primes is unique. If $F$ is a finite set of primes, then $n=\prod_{p\in F}p$ is squarefree and $\Phi_t(F)=\su_t(n)$; every squarefree positive integer $n$ arises in this way from the set $F$ of its prime factors, and $n\in\Sq_Q$ if and only if $F\subseteq\Lambda_{>Q}$. Hence $V_\Lambda(t)=\su_t(\Sq)$ and $V_{\Lambda_{>Q}}(t)=\su_t(\Sq_Q)$, so that $\NL=\Nsf$ and $\mathcal{N}_{\Lambda_{>Q}}=\NsfQ$; moreover, $\pi_\Lambda=\pi$. Thus Theorem~\ref{thm:squarefree} and Corollary~\ref{cor:squarefree} are Theorem~\ref{thm:binary} and Corollary~\ref{cor:binary} for this set $\Lambda$.
+\end{proof}
+
+We turn to the infinitary divisor functions and use the notation of the introduction: $v_p(n)$ is the exponent of the prime $p$ in $n$, the set $\Li$ consists of the integers $p^{2^j}$ with $p$ prime and $j\ge0$, and $I(n)$ is the set of those $p^{2^j}\in\Li$ for which $2^j$ occurs in the binary expansion of $v_p(n)$. Thus $I(n)$ is a finite subset of $\Li$ for every $n\in\N$, and a positive integer $d$ is an infinitary divisor of $n$ if and only if $d$ divides $n$ and $I(d)\subseteq I(n)$.
+
+\begin{lemma}\label{lem:infinitary}
+The sets $I(n)$ have the following properties.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item We have $\prod_{q\in I(n)}q=n$ for every $n\in\N$, and $I\bigl(\prod_{q\in F}q\bigr)=F$ for every finite subset $F$ of $\Li$. In particular, $\Li$ has distinct subset products.
+\item Let $n\in\N$. The infinitary divisors of $n$ are the elements of $D(I(n))$, and $\si_t(n)=\Phi_t(I(n))$ for every real number $t$.
+\item For every real number $t$ and every integer $Q\ge0$ we have $\si_t(\N)=V_{\Li}(t)$ and $\si_t(\N^\infty_Q)=V_{\Lambda'}(t)$, where $\Lambda'=\{q\in\Li:q>Q\}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $p$ be a prime. The exponent of $p$ in $\prod_{q\in I(n)}q$ is the sum of the powers of $2$ that occur in the binary expansion of $v_p(n)$, that is, $v_p(n)$; this proves the first assertion. Let $F$ be a finite subset of $\Li$ and $m=\prod_{q\in F}q$. Then $v_p(m)$ is the sum of the numbers $2^j$ over those $j\ge0$ for which $p^{2^j}\in F$. Since a nonnegative integer is a sum of distinct powers of $2$ in only one way, these numbers $2^j$ are the powers of $2$ that occur in the binary expansion of $v_p(m)$. Hence $p^{2^j}\in F$ if and only if $p^{2^j}\in I(m)$, for every prime $p$ and every $j\ge0$, so that $I(m)=F$. In particular, $F$ is determined by $m$.
+
+(b) Let $d$ be an infinitary divisor of $n$. Then $I(d)\subseteq I(n)$, and $d=\prod_{q\in I(d)}q$ belongs to $D(I(n))$ by (a). Conversely, let $d=\prod_{q\in E}q$ with $E\subseteq I(n)$. Then $d$ divides $\prod_{q\in I(n)}q=n$ and $I(d)=E\subseteq I(n)$ by (a), so that $d$ is an infinitary divisor of $n$. The formula for $\si_t(n)$ now follows from Lemma~\ref{lem:subprod}(a), which applies by (a).
+
+(c) By (a), the sets $I(n)$ with $n\in\N$ are exactly the finite subsets of $\Li$, and by definition $n\in\N^\infty_Q$ if and only if $I(n)\subseteq\Lambda'$. Hence the assertion follows from (b).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:infinitary}]
+By Lemma~\ref{lem:infinitary}, the set $\Li$ has distinct subset products, and $\mathcal{N}_{\Li}=\Ni$ and $\mathcal{N}_{\Lambda'}=\NiQ$ for the set $\Lambda'=\{q\in\Li:q>Q\}$, which is the set $\Lambda_{>Q}$ that belongs to $\Lambda=\Li$. Moreover, $\Li$ contains all primes, and $\pi_{\Li}=\pii$. Hence parts (a)--(d) are Theorem~\ref{thm:binary} for the set $\Li$, and part (e) is Corollary~\ref{cor:binary} for this set.
+\end{proof}
+
+\begin{remark}\label{rem:obstruction}
+For $\su_{-r}$ on all of $\N$ the classes of Theorem~\ref{thm:decomp} can be described in a similar way, but they are not scaled copies of one set. Let $r\ge Q+1$. For $n\in\N$ let $s(n)$ be the product of those prime powers $p^e$ exactly dividing $n$ for which $p^e\le Q$. Then $U_Q(n)=U_Q(s(n))$, and $s(n)$ is determined by $U_Q(n)$, because the prime powers greater than $1$ that belong to $U_Q(n)$ are the prime powers exactly dividing $s(n)$. Thus the nonempty classes correspond to the integers $s$ all of whose exact prime power divisors are at most $Q$; these are the divisors of the least common multiple of $1,\dots,Q$, which appeared in the proof of Theorem~\ref{thm:bounds}(a). The class of $s$ is $\{sm:m\in R_T\}$, where $T$ is the set of the primes dividing $s$ and $R_T$ is the set of all $m\in\N$ that are divisible by no element of $T$ and have no exact prime power divisor $p^e$ with $e\ge1$ and $p^e\le Q$. Since there are $\prod_{p\in T}\lfloor\log Q/\log p\rfloor$ integers $s$ with a given set $T$ of prime divisors, Theorem~\ref{thm:decomp} takes the form
+\[\Ns(-r)=\sum_{T}\ \prod_{p\in T}\Bigl\lfloor\frac{\log Q}{\log p}\Bigr\rfloor\cdot\nu\bigl(\cl{\su_{-r}(R_T)}\bigr),\]
+where $T$ runs over the sets of primes not exceeding $Q$; Lemma~\ref{lem:classes} concerns the case $Q=2^J$ and $T=\{2\}$. The sets $R_T$ are different: $R_\emptyset$ contains the powers $p^e>Q$ of the primes $p\le Q$, and $R_T$ does not contain them if $p\in T$. Moreover, the term with $T=\emptyset$ has the coefficient $1$. Accordingly, the formula implies no divisibility, and $\Ns(-r)$ does take odd values for $r\ge3$ (Theorem~\ref{thm:main}), whereas $\Nsf(-r)$ is even for $r\ge3$. When the arguments are restricted to squarefree integers, there is one integer $s$ for each $T$, and every set $R_T$ is replaced by $R_T\cap\Sq=\Sq_Q$; this is Lemma~\ref{lem:binclasses}(a) for the set of all primes.
+\end{remark}
+
+\begin{remark}\label{rem:sfnumerics}
+The following observations are numerical. Let $T_k=\prod_{p>k}(1+p^{-r})$, the product being over the primes $p>k$; this is the supremum of $\su_{-r}(\Sq_k)$, and these numbers are easy to compute, because $\prod_p(1+p^{-r})=\zeta(r)/\zeta(2r)$. Working with $50$ significant digits on a grid of step at most $0.01$, and locating the changes by bisection, we found that for $1.01\le r\le6$ the function $r\mapsto\Nsf(-r)$ takes the values
+\[1,\ 2,\ 4,\ 8,\ 16,\ 48,\ 64,\ 192,\ 448,\ 512,\ 1536\]
+in this order, with transitions at $r\approx1.864635$, $1.865256$, $2.278862$, $2.418326$, $3.513489$, $3.774243$, $4.096208$, $4.487536$, $4.896952$ and $5.567178$. The first four transitions take place at the exponents at which the inequality $1+p^{-r}>T_p$ begins to hold for $p=2$, $3$, $5$ and $7$, respectively. In this range the only odd value is $1$, and the only values that are not divisible by $4$ are $1$ and $2$; recall that, by Theorem~\ref{thm:squarefree}(c), all values are even for $r\ge3$ and divisible by $4$ for $r\ge4$.
+
+The power of $2$ that divides $\Nsf(-r)$ is larger than the one provided by Theorem~\ref{thm:squarefree}(b), for the following reason, which is elementary but which we have not formalized. If $1+p^{-r}>T_p$ for each of the first $k$ primes $p$, and $p_k$ is the $k$th prime, then the $2^k$ sets $\Phi_{-r}(T)\cdot\su_{-r}(\Sq_{p_k})$, where $T$ runs over the sets of primes not exceeding $p_k$, are pairwise separated, and $\Nsf(-r)=2^k\,\mathcal{N}_{\mathrm{sf},p_k}(-r)$.
+
+On the grid of step $10^{-3}$ in the interval $6<r\le10.8$, computed in double precision, the further values are $2048$, $10240$, $18432$, $26624$, $28672$, $53248$, $61440$, $184320$, $188416$, $184320$, $192512$, $196608$, $2162688$, $2949120$, $4521984$ and $2949120$, in this order. The following four of them were confirmed with $50$ significant digits:
+\begin{align*}
+\Nsf(-9.781)&=46\cdot2^{12}>\Nsf(-9.786)=45\cdot2^{12},\\
+\Nsf(-10.714)&=69\cdot2^{16}>\Nsf(-10.753)=45\cdot2^{16}.
+\end{align*}
+Thus the function $r\mapsto\Nsf(-r)$ is not monotone either, and its decreases are large.
+\end{remark}
+
+\begin{remark}\label{rem:infnumerics}
+The following observations on the infinitary divisor functions are numerical as well. Since $\prod_{j\ge0}(1+x^{2^j})=(1-x)^{-1}$ for $0\le x<1$, we have $\prod_{q\in\Li}(1+q^{-r})=\zeta(r)$, so that the numbers $T^\infty_q=\prod_{q'}(1+q'^{-r})$, the product being over the elements $q'>q$ of $\Li$, are easy to compute. Working with $50$ significant digits on a grid of step $0.01$, and locating the changes by bisection, we found that for $1.01\le r\le6$ the function $r\mapsto\Ni(-r)$ takes the values
+\[1,\ 2,\ 4,\ 12,\ 16,\ 32,\ 64,\ 128,\ 256,\ 768,\ 1280,\ 1792,\ 4864,\ 15104\]
+in this order, with transitions at $r\approx2.231109$, $2.660287$, $2.682962$, $2.858706$, $3.335949$, $3.945146$, $4.447938$, $4.722447$, $4.884204$, $5.431434$, $5.664208$, $5.791519$ and $5.804508$. The first eight transitions take place at the exponents at which the inequality $1+q^{-r}>T^\infty_q$ begins to hold for $q=2$, $3$, $5$, $4$, $7$, $9$, $11$ and $13$, respectively; it begins to hold for $q=5$ before it does for $q=4$, and the value $12$ is taken in between. The first transition is at the solution of $(1+2^{-r})^2=\zeta(r)$; compare the constants $\eta\approx1.8877909$ and $\eta^*\approx1.9742550$ for $\sigma_{-r}$ and $\su_{-r}$.
+
+On the grid of step $0.002$ in the interval $6\le r\le8$, computed in double precision, the function $r\mapsto\Ni(-r)$ decreases $32$ times between consecutive grid points. The following values were confirmed with $50$ significant digits:
+\begin{align*}
+\Ni(-6.062)&=77\cdot2^{8}>\Ni(-6.084)=69\cdot2^{8},\\
+\Ni(-6.964)&=87\cdot2^{8}>\Ni(-7.014)=81\cdot2^{8},
+\end{align*}
+and $\Ni(-7.75)=2^{15}$. Thus the function $r\mapsto\Ni(-r)$ is not monotone either.
+
+Theorem~\ref{thm:binary} applies to other sets as well. Every set of integers that contains all primes and is contained in $\Li$ satisfies its hypotheses, by Lemma~\ref{lem:infinitary}(a). For instance, if $k\ge1$ and $\Lambda$ is the set of the numbers $p^{2^j}$ with $p$ prime and $0\le j<k$, then the finite subsets of $\Lambda$ are the sets $I(n)$ for the positive integers $n$ that are not divisible by the $2^k$th power of a prime, and $V_\Lambda(t)$ is the set of the values of $\si_t$ at these integers; we have not formalized this identification. For $k=1$ this is the case of squarefree arguments.
+\end{remark}
+
 \section{Numerical observations and questions}\label{sec:numerics}
 
 The observations of this section are numerical and are not claimed as theorems, and nothing in this section is part of the formalization. We implemented the description of Theorem~\ref{thm:structure} in floating-point arithmetic (double precision), with $P$ and the cutoffs chosen automatically, and located by bisection the values of $r$ at which the number of components changes. Events that are simultaneous, or nearly so, cannot be separated reliably in this way.
@@ -995,6 +1209,8 @@ The skipped values soon outnumber the others. In our computations $\Ns(-r)$ chan
 
 For larger exponents the decreases become more frequent and much larger. We scanned the interval $4.6<r\le7.6$ in double precision, with step $5\cdot10^{-4}$ for $r\le4.7$ and step $2\cdot10^{-4}$ for $r>4.7$; the values of $\Ns(-r)$ at the exponents named in this paragraph, and the individual steps for $r<6.2$, were then recomputed with $80$ significant digits. Between $r=4.6$ and $r=4.7$ there are three more decreases by one, at $r\approx4.648864$, $r\approx4.674874$ and $r\approx4.692229$. The next decreases found by the scan are larger: $\Ns(-r)$ falls from $3024$ to $3008$ between $r=5.7556$ and $r=5.7564$, in eight steps of size two; it falls from $3040$ to $3016$ between $r=5.7858$ and $r=5.7868$, from $5632$ to $5608$ between $r=6.0828$ and $r=6.0836$, and from $5608$ to $5584$ between $r=6.0984$ and $r=6.0990$, each time in twelve steps of size two. Since $\Ns(-r)=5608$ at all the points of the scan between $6.0836$ and $6.0984$, this is a total decrease of $48$. Beyond $r=6.2$ the scan shows $418$ decreases between consecutive points, and total decreases of more than a thousand: $\Ns(-7.4912)=55224$ and $\Ns(-7.4986)=54176$, and $\Ns(-7.5848)=60932$ and $\Ns(-7.5890)=59752$. These computations suggest that the decreases of $\Ns(-r)$ are unbounded, that is, that statement (ii) of Corollary~\ref{cor:dichotomy} is true. We expect that they are caused by collisions of the kind described in Section~\ref{sec:anatomy}, and that they are large for the same reason as the jumps of Theorem~\ref{thm:jumps}(b): by Theorem~\ref{thm:decomp} the closure consists of many separated pieces, and a collision between a prime power and a sum of larger prime powers closes gaps in many of these pieces at the same time.
 
+The values of $\Ns$ show no divisibility of the kind established for squarefree arguments in Theorem~\ref{thm:squarefree}: odd values occur. Besides the values $251$ and $253$ of Theorem~\ref{thm:main} we found, with $80$ significant digits, $\Ns(-5.5365)=1111$, $\Ns(-5.5815)=2555$, $\Ns(-5.583)=2645$, $\Ns(-5.7875)=3121$ and $\Ns(-5.793)=4287$. Odd values become rare, however, as $r$ grows. On the grid with step $5\cdot10^{-4}$, in double precision, $\Ns(-r)$ is odd at $258$ of the $1201$ points of $[4.6,5.2]$, the last of them being $r=4.8875$, and at only five of the $2001$ points of $[5.2,6.2]$, namely those just named, while it is divisible by $8$ at $1816$ of these $2001$ points. We do not know whether $\Ns$ takes infinitely many odd values.
+
 We conclude with some questions.
 
 \begin{question}\label{q:infinitely}
@@ -1014,7 +1230,11 @@ For which positive integers $m$ is the set $\{t\in\R:\Ns(t)=m\}$ an interval? By
 \end{question}
 
 \begin{question}\label{q:ten}
-Are $21$ and $23$ unitary Zubrilina numbers? Does the set of unitary Zubrilina numbers have natural density~$1$?
+Are $21$ and $23$ unitary Zubrilina numbers? Does the set of unitary Zubrilina numbers have natural density~$1$? By Corollary~\ref{cor:squarefree} and Theorem~\ref{thm:infinitary}, the corresponding sets for squarefree arguments and for the infinitary divisor functions have natural density~$1$.
+\end{question}
+
+\begin{question}\label{q:odd}
+Does $\Ns$ take infinitely many odd values? Is $1$ the only odd value of $\Nsf$, and are $1$ and $2$ its only values that are not divisible by $4$, as the computations of Remark~\ref{rem:sfnumerics} suggest? By Theorem~\ref{thm:squarefree}, the last two questions only concern the exponents $1<r<3$ and $1<r<4$, respectively. The same two questions can be asked for $\Ni$; by Theorem~\ref{thm:infinitary} they concern the same exponents, and the computations of Remark~\ref{rem:infnumerics} suggest the same answers.
 \end{question}
 
 \section*{Acknowledgments}
@@ -1025,6 +1245,12 @@ The formalization was carried out with extensive assistance from Claude (Anthrop
 
 \bibitem{AB}
 N.~Achenjang and A.~Berger, On gaps in the closures of images of divisor functions, \emph{Int. J. Number Theory} \textbf{15} (2019), 1023--1036. arXiv:1808.07550.
+
+\bibitem{Cohen}
+G.~L.~Cohen, On an integer's infinitary divisors, \emph{Math. Comp.} \textbf{54} (1990), no.~189, 395--411.
+
+\bibitem{CohenHagis}
+G.~L.~Cohen and P.~Hagis,~Jr., Arithmetic functions associated with the infinitary divisors of an integer, \emph{Internat. J. Math. Math. Sci.} \textbf{16} (1993), no.~2, 373--384.
 
 \bibitem{DefantDensity}
 C.~Defant, On the density of ranges of generalized divisor functions, \emph{Notes Number Theory Discrete Math.} \textbf{21} (2015), no.~3, 80--87.
@@ -1049,6 +1275,9 @@ L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, 
 
 \bibitem{Mathlib}
 The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+
+\bibitem{OEIS}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, \url{https://oeis.org}.
 
 \bibitem{Sanna}
 C.~Sanna, On the closure of the image of the generalized divisor function, \emph{Unif. Distrib. Theory} \textbf{12} (2017), no.~2, 77--90.

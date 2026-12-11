@@ -18,11 +18,31 @@ closures of the ranges of the divisor function `σ_{-r}` and of the unitary divi
   components behind it; an explicit upper bound, so that `N*(-r)` is finite for every `r > 1`;
   the function `r ↦ N*(-r)` is lower semicontinuous on `(1, ∞)` and has arbitrarily large
   upward jumps; and if its decreases are bounded, then there are infinitely many unitary Zubrilina
-  numbers.
+  numbers;
+- for squarefree arguments: let `N_sf(t)` be the number of connected components of the closure of
+  `{σ_t(n) : n squarefree}` (for squarefree `n`, `σ_t(n) = σ*_t(n) = ∏_{p | n} (1 + p^t)`). Then
+  `N_sf(-r) = 2^π(Q) · N_sf,Q(-r)` whenever `r ≥ Q + 1`, where `N_sf,Q` is the same number for the
+  squarefree integers all of whose prime factors exceed `Q`; `N_sf(-r) ≤ 2^π(P)` for `P ≥ 3042`
+  with `4^r ≤ 2P`; consequently, for every `k`, only finitely many integers that are not divisible
+  by `2^k` are values of `N_sf`, there are arbitrarily large odd integers that are not values, and
+  the set of values of `N_sf` has natural density zero;
+- for the infinitary divisor functions `σ^∞_t` of Cohen (the sum of `d^t` over the infinitary
+  divisors `d` of `n`): every positive integer is, in exactly one way, a product of distinct
+  integers of the form `p^(2^j)`, and `σ^∞_t(n)` is the product of the numbers `1 + q^t` over these
+  factors `q` of `n`; all the statements of the previous item hold for the number `N^∞(t)` of
+  connected components of the closure of the range of `σ^∞_t`, with the number of integers
+  `p^(2^j) ≤ Q` in place of `π(Q)` and with the positive integers all of whose factors `p^(2^j)`
+  exceed `Q` in place of the squarefree integers all of whose prime factors exceed `Q`. Both items
+  are cases of one theorem on the products
+  `∏_{q ∈ F} (1 + q^t)` over the finite subsets `F` of a set `Λ` of integers greater than 1 that
+  contains all primes and whose finite subsets have pairwise different products.
 
 Whether there are infinitely many unitary Zubrilina numbers (Defant's Conjecture 3.1) remains
-open: the last statement is conditional, and the (non-rigorous) computations reported in
-Section 10 of the paper suggest that the decreases of `N*(-r)` are not bounded.
+open: the statement on bounded decreases is conditional, and the (non-rigorous) computations
+reported in Section 11 of the paper suggest that the decreases of `N*(-r)` are not bounded. The
+results for squarefree arguments and for the infinitary divisor functions show that the analogue
+of the conjecture holds, with density one, in these two situations; the proof rests on a symmetry
+that the unitary divisor function does not have (Remark 10.7 of the paper).
 
 All theorems, corollaries and propositions of the paper are formalized in Lean 4 with Mathlib.
 

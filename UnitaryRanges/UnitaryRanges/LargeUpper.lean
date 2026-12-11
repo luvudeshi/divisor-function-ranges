@@ -120,52 +120,60 @@ theorem sqrt_lt_card_primes {n : ℕ} (hn : 3042 ≤ n) :
 
 /-! ### Large primes -/
 
-/-- If `q ≥ 3042` is a prime with `4^r ≤ 2q`, then `q^(-r)` is at most the sum of `q'^(-r)` over
-the primes `q'` in `(q, 2q]`; hence the hypothesis of the structure theorem on large primes holds
-at `q`. -/
+/-- For `q ≥ 3042` and `4^r ≤ 2q`, the primes in `(q, 2q]` outweigh `q`:
+`q^(-r) ≤ ∑_{q < q' ≤ 2q, q' prime} q'^(-r)`. -/
+theorem rpow_le_sum_primes_Ioc {r : ℝ} (hr : 1 < r) {q : ℕ} (hq1 : 3042 ≤ q)
+    (hq2 : (4 : ℝ) ^ r ≤ 2 * q) :
+    (q : ℝ) ^ (-r) ≤ ∑ q' ∈ (Finset.Ioc q (2 * q)).filter Nat.Prime, (q' : ℝ) ^ (-r) := by
+  have hqpos : (0 : ℝ) < q := by
+    have : 0 < q := by omega
+    exact_mod_cast this
+  have hlt := sqrt_lt_card_primes hq1
+  have h2r : (0 : ℝ) < (2 : ℝ) ^ r := Real.rpow_pos_of_pos (by norm_num) _
+  have h4 : ((2 : ℝ) ^ r) ^ 2 = (4 : ℝ) ^ r := by
+    rw [pow_two, ← Real.mul_rpow (by norm_num) (by norm_num)]
+    norm_num
+  have h5 : (2 : ℝ) ^ r ≤ √((2 * q : ℕ) : ℝ) := by
+    rw [Real.le_sqrt' h2r, h4]
+    push_cast
+    exact hq2
+  have h6 := Real.real_sqrt_lt_nat_sqrt_succ (a := 2 * q)
+  have h7 : (Nat.sqrt (2 * q) : ℝ) + 1 ≤
+      (((Finset.Ioc q (2 * q)).filter Nat.Prime).card : ℝ) := by exact_mod_cast hlt
+  have hcard : (2 : ℝ) ^ r ≤ (((Finset.Ioc q (2 * q)).filter Nat.Prime).card : ℝ) := by
+    linarith
+  have hterm : ∀ q' ∈ (Finset.Ioc q (2 * q)).filter Nat.Prime,
+      ((2 : ℝ) * q) ^ (-r) ≤ (q' : ℝ) ^ (-r) := by
+    intro q' hq'
+    rw [Finset.mem_filter, Finset.mem_Ioc] at hq'
+    have hq'pos : (0 : ℝ) < q' := by
+      have : 0 < q' := by omega
+      exact_mod_cast this
+    have hle : (q' : ℝ) ≤ 2 * q := by exact_mod_cast hq'.1.2
+    exact Real.rpow_le_rpow_of_nonpos hq'pos hle (by linarith)
+  have e : ((2 : ℝ) * q) ^ (-r) = ((2 : ℝ) ^ r)⁻¹ * (q : ℝ) ^ (-r) := by
+    rw [Real.mul_rpow (by norm_num) hqpos.le, Real.rpow_neg (by norm_num)]
+  have hnn : (0 : ℝ) ≤ ((2 : ℝ) ^ r)⁻¹ * (q : ℝ) ^ (-r) :=
+    mul_nonneg (inv_nonneg.mpr h2r.le) (Real.rpow_nonneg hqpos.le _)
+  calc (q : ℝ) ^ (-r) = (2 : ℝ) ^ r * (((2 : ℝ) ^ r)⁻¹ * (q : ℝ) ^ (-r)) := by
+        rw [← mul_assoc, mul_inv_cancel₀ h2r.ne', one_mul]
+    _ ≤ (((Finset.Ioc q (2 * q)).filter Nat.Prime).card : ℝ) *
+          (((2 : ℝ) ^ r)⁻¹ * (q : ℝ) ^ (-r)) :=
+        mul_le_mul_of_nonneg_right hcard hnn
+    _ = ∑ _q' ∈ (Finset.Ioc q (2 * q)).filter Nat.Prime, ((2 : ℝ) * q) ^ (-r) := by
+        rw [Finset.sum_const, nsmul_eq_mul, e]
+    _ ≤ ∑ q' ∈ (Finset.Ioc q (2 * q)).filter Nat.Prime, (q' : ℝ) ^ (-r) :=
+        Finset.sum_le_sum hterm
+
+/-- If `q ≥ 3042` is a prime with `4^r ≤ 2q`, then the hypothesis of the structure theorem on large
+primes holds at `q`. -/
 theorem usig_largeOK_of_large {r : ℝ} (hr : 1 < r) {q : ℕ} (hq : q.Prime) (hq1 : 3042 ≤ q)
     (hq2 : (4 : ℝ) ^ r ≤ 2 * q) : LargeOK (unitarySigma (-r)) q := by
-  have hqpos : (0 : ℝ) < q := by exact_mod_cast hq.pos
-  refine usig_largeOK_of_sum hr hq ((Finset.Ioc q (2 * q)).filter Nat.Prime) ?_ ?_
-  · intro q' hq'
-    rw [Finset.mem_filter, Finset.mem_Ioc] at hq'
-    exact ⟨hq'.2, hq'.1.1⟩
-  · have hlt := sqrt_lt_card_primes hq1
-    have h2r : (0 : ℝ) < (2 : ℝ) ^ r := Real.rpow_pos_of_pos (by norm_num) _
-    have h4 : ((2 : ℝ) ^ r) ^ 2 = (4 : ℝ) ^ r := by
-      rw [pow_two, ← Real.mul_rpow (by norm_num) (by norm_num)]
-      norm_num
-    have h5 : (2 : ℝ) ^ r ≤ √((2 * q : ℕ) : ℝ) := by
-      rw [Real.le_sqrt' h2r, h4]
-      push_cast
-      exact hq2
-    have h6 := Real.real_sqrt_lt_nat_sqrt_succ (a := 2 * q)
-    have h7 : (Nat.sqrt (2 * q) : ℝ) + 1 ≤
-        (((Finset.Ioc q (2 * q)).filter Nat.Prime).card : ℝ) := by exact_mod_cast hlt
-    have hcard : (2 : ℝ) ^ r ≤ (((Finset.Ioc q (2 * q)).filter Nat.Prime).card : ℝ) := by
-      linarith
-    have hterm : ∀ q' ∈ (Finset.Ioc q (2 * q)).filter Nat.Prime,
-        ((2 : ℝ) * q) ^ (-r) ≤ (q' : ℝ) ^ (-r) := by
-      intro q' hq'
-      rw [Finset.mem_filter, Finset.mem_Ioc] at hq'
-      have hq'pos : (0 : ℝ) < q' := by
-        have : 0 < q' := by omega
-        exact_mod_cast this
-      have hle : (q' : ℝ) ≤ 2 * q := by exact_mod_cast hq'.1.2
-      exact Real.rpow_le_rpow_of_nonpos hq'pos hle (by linarith)
-    have e : ((2 : ℝ) * q) ^ (-r) = ((2 : ℝ) ^ r)⁻¹ * (q : ℝ) ^ (-r) := by
-      rw [Real.mul_rpow (by norm_num) hqpos.le, Real.rpow_neg (by norm_num)]
-    have hnn : (0 : ℝ) ≤ ((2 : ℝ) ^ r)⁻¹ * (q : ℝ) ^ (-r) :=
-      mul_nonneg (inv_nonneg.mpr h2r.le) (Real.rpow_nonneg hqpos.le _)
-    calc (q : ℝ) ^ (-r) = (2 : ℝ) ^ r * (((2 : ℝ) ^ r)⁻¹ * (q : ℝ) ^ (-r)) := by
-          rw [← mul_assoc, mul_inv_cancel₀ h2r.ne', one_mul]
-      _ ≤ (((Finset.Ioc q (2 * q)).filter Nat.Prime).card : ℝ) *
-            (((2 : ℝ) ^ r)⁻¹ * (q : ℝ) ^ (-r)) :=
-          mul_le_mul_of_nonneg_right hcard hnn
-      _ = ∑ _q' ∈ (Finset.Ioc q (2 * q)).filter Nat.Prime, ((2 : ℝ) * q) ^ (-r) := by
-          rw [Finset.sum_const, nsmul_eq_mul, e]
-      _ ≤ ∑ q' ∈ (Finset.Ioc q (2 * q)).filter Nat.Prime, (q' : ℝ) ^ (-r) :=
-          Finset.sum_le_sum hterm
+  refine usig_largeOK_of_sum hr hq ((Finset.Ioc q (2 * q)).filter Nat.Prime) ?_
+    (rpow_le_sum_primes_Ioc hr hq1 hq2)
+  intro q' hq'
+  rw [Finset.mem_filter, Finset.mem_Ioc] at hq'
+  exact ⟨hq'.2, hq'.1.1⟩
 
 /-! ### Counting the intervals -/
 
