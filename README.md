@@ -1,6 +1,8 @@
 # Counterexamples to two monotonicity conjectures on ranges of divisor functions and examples of unitary Zubrilina numbers
 
-Paper, Lean 4 formalization and numerical programs. The paper is [paper/main.pdf](paper/main.pdf).
+Paper, Lean 4 formalization and numerical programs. The paper is at
+[luvudeshi.me/papers/unitary-zubrilina-numbers.pdf](https://luvudeshi.me/papers/unitary-zubrilina-numbers.pdf)
+and in this repository as [paper/main.pdf](paper/main.pdf).
 
 For a real number `r > 1`, let `C_r` and `N*(-r)` be the numbers of connected components of the
 closures of the ranges of the divisor function `σ_{-r}` and of the unitary divisor function
